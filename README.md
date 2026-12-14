@@ -11,6 +11,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 |---|---|
 | Studiare la teoria capendo il perché | [`GAL_Guida_Ragionata_Completa.pdf`](GAL_Guida_Ragionata_Completa.pdf) (81 pagine, aggiornata al 5 dicembre 2026) |
 | Allenarti per il primo midterm | [`GAL_Primo_Midterm_Guida.pdf`](GAL_Primo_Midterm_Guida.pdf) e [`GAL_Primo_Midterm_80_Esercizi_Guidati.pdf`](GAL_Primo_Midterm_80_Esercizi_Guidati.pdf) |
+| Allenarti per il secondo midterm | [`GAL_Esercizi_Guidati_Parte2.pdf`](GAL_Esercizi_Guidati_Parte2.pdf) (esercizi 81–129, svolti passo per passo) |
 | Fare esercizi fino alle applicazioni lineari | [`GAL_Eserciziario_fino_applicazioni_lineari.pdf`](GAL_Eserciziario_fino_applicazioni_lineari.pdf) (47 esercizi con soluzioni) |
 | Vedere i polinomi in tutto il programma | [`GAL_Polinomi_in_algebra_lineare.pdf`](GAL_Polinomi_in_algebra_lineare.pdf) |
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
@@ -38,6 +39,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 - `GAL_Guida_Ragionata_Completa_v_2.pdf`: edizione precedente, aggiornata al 21 novembre 2026.
 - `GAL_Primo_Midterm_Guida.pdf`: guida dal capitolo 0 alla formula di Grassmann.
 - `GAL_Primo_Midterm_80_Esercizi_Guidati.pdf`: 80 esercizi svolti, con il ragionamento per scegliere il metodo.
+- `GAL_Esercizi_Guidati_Parte2.pdf`: seguito dei primi 80, con gli esercizi 81–129 e lo stesso schema (consegna, prima idea, passi numerati, controllo, regola). Copre il programma del secondo midterm: sottospazi affini, applicazioni lineari, diagonalizzazione, prodotti scalari, teorema spettrale, forme quadratiche e quadriche. Chiude con 4 dimostrazioni prese dalla lista per l'orale. Ogni conto è verificato con sympy.
 - `GAL_Eserciziario_fino_applicazioni_lineari.pdf`: 47 esercizi a risposta aperta, con soluzioni ragionate alla fine.
 - `GAL_Polinomi_in_algebra_lineare.pdf`: tutti i punti delle note in cui compaiono i polinomi.
 - `riassunti/Riassunto_GAL.md` e `Riassunto_GAL.html`: riassunto breve; la versione HTML mostra le formule con MathJax.
@@ -50,6 +52,8 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
   - `guida.typ` è il file principale, `stile.typ` contiene colori e riquadri, `sezioni/01.typ…19.typ` sono i capitoli.
   - `controlla.py` compila una sola sezione per trovare errori, e richiede il pacchetto Python `typst`.
 - `esercizi/eserciziario.typ` e `esercizi/polinomi.typ`: sorgenti dell'eserciziario e della dispensa sui polinomi.
+- `esercizi/esercizi_guidati_parte2.typ`: sorgente degli esercizi 81–129. Si compila con `typst compile --root . esercizi/esercizi_guidati_parte2.typ GAL_Esercizi_Guidati_Parte2.pdf`.
+- `esercizi/verifica_parte2.py`: ricontrolla con sympy tutti i risultati degli esercizi 81–129 (44 controlli).
 
 Per ricompilare la guida:
 
