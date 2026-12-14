@@ -11,6 +11,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 |---|---|
 | Studiare la teoria capendo il perché | [`GAL_Guida_Ragionata_Completa.pdf`](GAL_Guida_Ragionata_Completa.pdf) (81 pagine, aggiornata al 5 dicembre 2026) |
 | Allenarti per il primo midterm | [`GAL_Primo_Midterm_Guida.pdf`](GAL_Primo_Midterm_Guida.pdf) e [`GAL_Primo_Midterm_80_Esercizi_Guidati.pdf`](GAL_Primo_Midterm_80_Esercizi_Guidati.pdf) |
+| Avere tutti gli esercizi guidati in un file | [`GAL_Esercizi_Guidati_Completo.pdf`](GAL_Esercizi_Guidati_Completo.pdf) (esercizi 1–129, 58 pagine, con segnalibri per le due parti) |
 | Allenarti per il secondo midterm | [`GAL_Esercizi_Guidati_Parte2.pdf`](GAL_Esercizi_Guidati_Parte2.pdf) (esercizi 81–129, svolti passo per passo) |
 | Fare esercizi fino alle applicazioni lineari | [`GAL_Eserciziario_fino_applicazioni_lineari.pdf`](GAL_Eserciziario_fino_applicazioni_lineari.pdf) (47 esercizi con soluzioni) |
 | Vedere i polinomi in tutto il programma | [`GAL_Polinomi_in_algebra_lineare.pdf`](GAL_Polinomi_in_algebra_lineare.pdf) |
@@ -39,6 +40,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 - `GAL_Guida_Ragionata_Completa_v_2.pdf`: edizione precedente, aggiornata al 21 novembre 2026.
 - `GAL_Primo_Midterm_Guida.pdf`: guida dal capitolo 0 alla formula di Grassmann.
 - `GAL_Primo_Midterm_80_Esercizi_Guidati.pdf`: 80 esercizi svolti, con il ragionamento per scegliere il metodo.
+- `GAL_Esercizi_Guidati_Completo.pdf`: parte 1 (esercizi 1–80) e parte 2 (esercizi 81–129) unite in un solo PDF. Il sorgente LaTeX della parte 1 non è disponibile, quindi le due parti mantengono la loro impaginazione.
 - `GAL_Esercizi_Guidati_Parte2.pdf`: seguito dei primi 80, con gli esercizi 81–129 e lo stesso schema (consegna, prima idea, passi numerati, controllo, regola). Copre il programma del secondo midterm: sottospazi affini, applicazioni lineari, diagonalizzazione, prodotti scalari, teorema spettrale, forme quadratiche e quadriche. Chiude con 4 dimostrazioni prese dalla lista per l'orale. Ogni conto è verificato con sympy.
 - `GAL_Eserciziario_fino_applicazioni_lineari.pdf`: 47 esercizi a risposta aperta, con soluzioni ragionate alla fine.
 - `GAL_Polinomi_in_algebra_lineare.pdf`: tutti i punti delle note in cui compaiono i polinomi.
