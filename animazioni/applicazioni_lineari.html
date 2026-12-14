@@ -1,0 +1,527 @@
+<title>Laboratorio applicazioni lineari</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: quaderno di laboratorio. Piano cartesiano grande a sinistra, pannello "cosa sta succedendo" a destra; sotto, l'esercizio guidato passo per passo.
+   Palette presa dalla Guida ragionata di GAL (blu titoli, verde formule, ocra metodo, rosso esame). */
+:root {
+  --bg: #f7f8fa;
+  --paper: #ffffff;
+  --ink: #1b2433;
+  --muted: #5b6678;
+  --line: #d9dee6;
+  --grid0: #e3e7ed;
+  --blu: #1d3557;
+  --verde: #17707f;
+  --ocra: #b07a1e;
+  --rosso: #8e2f3c;
+  --viola: #6a4c93;
+  --verde-bg: #eaf4f6;
+  --ocra-bg: #fdf6ea;
+  --rosso-bg: #fbeef0;
+  --e1: #c2410c;
+  --e2: #1d6fb8;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+i.m, .m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.scrub input { flex: 1; min-width: 0; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.matrix input:nth-child(odd) { border-bottom: 3px solid var(--e1); }
+.matrix input:nth-child(even) { border-bottom: 3px solid var(--e2); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 26ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 9em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+details { font-size: 14.5px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §15 della guida • cap. 3 delle note</div>
+    <h1>Applicazioni lineari, viste sul piano</h1>
+    <p class="lead">Una mappa lineare <span class="m">f</span>(<span class="m">x</span>) = <span class="m">A x</span> deforma il piano ma lo lascia «a griglia»: rette restano rette, l’origine resta ferma, le parallele restano parallele. Cambia la matrice, trascina i vettori e guarda cosa succede a nucleo, immagine e rango.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano cartesiano con la griglia trasformata dalla matrice A"></canvas>
+      <div class="scrub">
+        <button id="play" class="primary">▶ Anima</button>
+        <input id="t" type="range" min="0" max="1" step="0.01" value="1" aria-label="Avanzamento della trasformazione">
+        <span class="mono" id="tlab">t = 1</span>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--e1)">f(e₁) = 1ª colonna</span>
+        <span style="--c: var(--e2)">f(e₂) = 2ª colonna</span>
+        <span style="--c: var(--viola)">v e f(v)</span>
+        <span style="--c: var(--rosso)">nucleo</span>
+        <span style="--c: var(--verde)">immagine</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>La matrice A</h3>
+        <div class="matrix-row">
+          <div class="matrix" role="group" aria-label="Matrice A">
+            <input id="a" type="number" step="0.5" value="2" aria-label="a11">
+            <input id="b" type="number" step="0.5" value="-1" aria-label="a12">
+            <input id="c" type="number" step="0.5" value="1" aria-label="a21">
+            <input id="d" type="number" step="0.5" value="3" aria-label="a22">
+          </div>
+          <p class="colnote">Le colonne sono le immagini di <span class="m">e</span>₁ e <span class="m">e</span>₂. Puoi anche trascinare le punte arancione e blu.</p>
+        </div>
+        <div class="presets" id="presets"></div>
+        <label class="check"><input type="checkbox" id="dec" checked> <span>Mostra <span class="m">f</span>(<span class="m">v</span>) = <span class="m">x</span>·<span class="m">f</span>(<span class="m">e</span>₁) + <span class="m">y</span>·<span class="m">f</span>(<span class="m">e</span>₂)</span></label>
+        <label class="check"><input type="checkbox" id="snap" checked> Aggancia alla griglia (passo 0,5)</label>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Cosa sta succedendo</h3>
+        <dl class="facts" id="facts"></dl>
+        <div class="pills" id="pills"></div>
+        <p class="explain" id="explain"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>Per conoscere una mappa lineare basta sapere dove vanno i vettori di una base. Tutto il resto segue: <span class="m">f</span>(<span class="m">x e</span>₁ + <span class="m">y e</span>₂) = <span class="m">x f</span>(<span class="m">e</span>₁) + <span class="m">y f</span>(<span class="m">e</span>₂). È la linea tratteggiata viola nel disegno.</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Scegli «Rango 1»: tutto il piano si schiaccia su una retta (l’immagine) e una retta intera (il nucleo) finisce nell’origine. Una dimensione si perde, l’altra resta: 1 + 1 = 2.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p><span class="m">f</span>(0) = 0 è necessario ma non basta per la linearità. E il nucleo si trova risolvendo <span class="m">A x</span> = 0, l’immagine leggendo le colonne: due domande diverse.</p>
+    </div></div>
+  </section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • teorema di interpolazione</div>
+    <h2>Calcolare <span class="m">f</span>(2, 5) conoscendo solo una base</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav">
+          <button id="prev">← Indietro</button>
+          <button id="next" class="primary">Avanti →</button>
+          <div class="dots" id="dots"></div>
+        </div>
+        <details>
+          <summary>Prova tu: con le stesse immagini, quanto vale f(0, 1)?</summary>
+          <p style="margin-top:6px">(0, 1) = −1·(1, 0) + 1·(1, 1), quindi <span class="m">f</span>(0, 1) = −(1, 2) + (3, −1) = <b class="mono">(2, −3)</b>. Controllo: la matrice canonica ha colonne <span class="m">f</span>(<span class="m">e</span>₁) = (1, 2) e <span class="m">f</span>(<span class="m">e</span>₂) = (2, −3), e infatti 2·(1, 2) + 5·(2, −3) = (12, −11).</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §15 della Guida ragionata di GAL (note del corso, cap. 3). Pagina di studio personale.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EPS = 1e-9;
+
+  // ---------- numeri ----------
+  const fmt = x => {
+    if (Math.abs(x) < 1e-9) x = 0;
+    const r = Math.round(x * 100) / 100;
+    const s = Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2).replace(/0$/, '').replace('.', ',');
+    return (r < 0 ? '−' : '') + s;
+  };
+  const vec = (x, y) => `(${fmt(x)}, ${fmt(y)})`;
+  // direzione «pulita» (interi piccoli se possibile)
+  const nice = (x, y) => {
+    for (const k of [1, 2, 3, 4, 6]) {
+      const m = Math.max(Math.abs(x), Math.abs(y));
+      const X = x / m * k, Y = y / m * k;
+      if (Math.abs(X - Math.round(X)) < 1e-6 && Math.abs(Y - Math.round(Y)) < 1e-6) {
+        let p = Math.round(X), q = Math.round(Y);
+        const g = gcd(Math.abs(p), Math.abs(q)) || 1; p /= g; q /= g;
+        if (p < 0 || (p === 0 && q < 0)) { p = -p; q = -q; }
+        return [p, q];
+      }
+    }
+    return [x, y];
+  };
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+  // ---------- canvas ----------
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, xmin, xmax, ymin, ymax) {
+    const s = Math.min(w / (xmax - xmin), h / (ymax - ymin));
+    const cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
+    return {
+      s, P: (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s],
+      W: (px, py) => [(px - w / 2) / s + cx, -(py - h / 2) / s + cy],
+    };
+  }
+  function arrow(ctx, V, x0, y0, x1, y1, color, width = 3, dash = null) {
+    const [a, b] = V.P(x0, y0), [c, d] = V.P(x1, y1);
+    const len = Math.hypot(c - a, d - b);
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    if (dash) ctx.setLineDash(dash);
+    if (len < 2) { ctx.restore(); return; }
+    const ux = (c - a) / len, uy = (d - b) / len, hl = Math.min(13, len * 0.45);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c - ux * hl * 0.8, d - uy * hl * 0.8); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(c, d);
+    ctx.lineTo(c - ux * hl - uy * hl * 0.45, d - uy * hl + ux * hl * 0.45);
+    ctx.lineTo(c - ux * hl + uy * hl * 0.45, d - uy * hl - ux * hl * 0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15) {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+  function axes(ctx, V, R, w, h) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    for (let k = -Math.ceil(R) - 2; k <= Math.ceil(R) + 2; k++) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    let [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- laboratorio ----------
+  const inp = ['a', 'b', 'c', 'd'].map($);
+  let A = [2, -1, 1, 3], v = [1, 1], t = 1, drag = null, playing = false;
+  const presets = [
+    ['Esempio della guida', [2, -1, 1, 3]],
+    ['Rango 1', [1, 1, 2, 2]],
+    ['Rotazione 90°', [0, -1, 1, 0]],
+    ['Taglio', [1, 1, 0, 1]],
+    ['Riflessione', [1, 0, 0, -1]],
+    ['Proiezione sull’asse x', [1, 0, 0, 0]],
+    ['Mappa nulla', [0, 0, 0, 0]],
+  ];
+  presets.forEach(([n, M]) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { setA(M); animate(); };
+    $('presets').appendChild(b);
+  });
+  inp.forEach((el, i) => el.addEventListener('input', () => {
+    const x = parseFloat(el.value.replace(',', '.'));
+    if (!isNaN(x)) { A[i] = x; t = 1; $('t').value = 1; update(); }
+  }));
+  function setA(M) { A = M.slice(); inp.forEach((el, i) => el.value = A[i]); }
+  const Mt = () => [1 + t * (A[0] - 1), t * A[1], t * A[2], 1 + t * (A[3] - 1)];
+  const apply = (M, x, y) => [M[0] * x + M[1] * y, M[2] * x + M[3] * y];
+
+  function analysis() {
+    const [a, b, c, d] = A, det = a * d - b * c;
+    const zero = A.every(x => Math.abs(x) < EPS);
+    const rank = zero ? 0 : Math.abs(det) > EPS ? 2 : 1;
+    let ker = null, im = null;
+    if (rank === 1) {
+      ker = Math.hypot(a, b) > EPS ? nice(-b, a) : nice(-d, c);
+      im = Math.hypot(a, c) > EPS ? nice(a, c) : nice(b, d);
+    }
+    return { det, rank, ker, im };
+  }
+
+  const cv = $('cv');
+  function range() {
+    const pts = [[A[0], A[2]], [A[1], A[3]], [A[0] + A[1], A[2] + A[3]], v, apply(A, v[0], v[1])];
+    const m = Math.max(...pts.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
+    return Math.min(14, Math.max(3.5, m * 1.2));
+  }
+  let R = range();
+
+  function draw() {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const V = view(w, h, -R, R, -R, R);
+    axes(ctx, V, R, w, h);
+    const M = Mt(), info = analysis();
+
+    // nucleo (nello spazio di partenza)
+    if (info.rank === 1) {
+      const [p, q] = info.ker, L = 40;
+      ctx.save(); ctx.strokeStyle = css('--rosso'); ctx.lineWidth = 2.5; ctx.setLineDash([7, 6]); ctx.globalAlpha = 1 - 0.6 * t;
+      const [x1, y1] = V.P(-L * p, -L * q), [x2, y2] = V.P(L * p, L * q);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+      const kl = R * 0.7 / Math.hypot(p, q);
+      label(ctx, V, p * kl, q * kl, 'ker f', css('--rosso'), 8, 16);
+    }
+
+    // griglia trasformata
+    ctx.save(); ctx.strokeStyle = css('--verde'); ctx.globalAlpha = .35; ctx.lineWidth = 1;
+    const N = 30;
+    for (let k = -N; k <= N; k++) {
+      for (const [p0, p1] of [[[k, -N], [k, N]], [[-N, k], [N, k]]]) {
+        const [x1, y1] = V.P(...apply(M, ...p0)), [x2, y2] = V.P(...apply(M, ...p1));
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // immagine (retta) quando rango 1
+    if (info.rank === 1 && t > 0.98) {
+      const [p, q] = info.im, L = 40;
+      ctx.save(); ctx.strokeStyle = css('--verde'); ctx.lineWidth = 3;
+      const [x1, y1] = V.P(-L * p, -L * q), [x2, y2] = V.P(L * p, L * q);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+      label(ctx, V, -p * R * 0.6 / Math.hypot(p, q), -q * R * 0.6 / Math.hypot(p, q), 'Im f', css('--verde'), 10, 4);
+    }
+
+    // quadrato unitario -> parallelogramma
+    const sq = [[0, 0], [1, 0], [1, 1], [0, 1]].map(p => V.P(...apply(M, ...p)));
+    ctx.save(); ctx.fillStyle = css('--ocra'); ctx.globalAlpha = .16; ctx.beginPath();
+    sq.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); ctx.restore();
+
+    // v originale (maniglia) e f(v)
+    const fv = apply(M, ...v);
+    const [hx, hy] = V.P(...v);
+    ctx.save(); ctx.strokeStyle = css('--viola'); ctx.globalAlpha = .6; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5;
+    const [ox, oy] = V.P(0, 0); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = css('--viola'); ctx.fillStyle = css('--paper'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    label(ctx, V, v[0], v[1], 'v', css('--viola'), 10, 18);
+
+    const c1 = apply(M, 1, 0), c2 = apply(M, 0, 1);
+    if ($('dec').checked) {
+      const p1 = [v[0] * c1[0], v[0] * c1[1]];
+      arrow(ctx, V, 0, 0, p1[0], p1[1], css('--e1'), 1.8, [5, 5]);
+      arrow(ctx, V, p1[0], p1[1], fv[0], fv[1], css('--e2'), 1.8, [5, 5]);
+    }
+    arrow(ctx, V, 0, 0, c1[0], c1[1], css('--e1'), 3.5);
+    arrow(ctx, V, 0, 0, c2[0], c2[1], css('--e2'), 3.5);
+    label(ctx, V, c1[0], c1[1], t > .98 ? 'f(e₁)' : 'e₁', css('--e1'));
+    label(ctx, V, c2[0], c2[1], t > .98 ? 'f(e₂)' : 'e₂', css('--e2'));
+    arrow(ctx, V, 0, 0, fv[0], fv[1], css('--viola'), 3.5);
+    label(ctx, V, fv[0], fv[1], 'f(v)', css('--viola'), 8, -10);
+
+    // maniglie colonne
+    for (const [p, col] of [[c1, '--e1'], [c2, '--e2']]) {
+      const [x, y] = V.P(...p);
+      ctx.save(); ctx.fillStyle = css(col); ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.restore();
+    }
+    cv._V = V;
+  }
+
+  function facts() {
+    const { det, rank, ker, im } = analysis();
+    const fv = apply(A, ...v);
+    const kerTxt = rank === 2 ? '{0}' : rank === 0 ? 'ℝ² (tutto il piano)' : `Span${vec(...ker)}`;
+    const imTxt = rank === 2 ? 'ℝ² (tutto il piano)' : rank === 0 ? '{0}' : `Span${vec(...im)}`;
+    const dimK = 2 - rank;
+    $('facts').innerHTML = `
+      <dt>v</dt><dd>${vec(...v)}</dd>
+      <dt>f(v) = A v</dt><dd>${fmt(v[0])}·${vec(A[0], A[2])} + ${fmt(v[1])}·${vec(A[1], A[3])} = ${vec(...fv)}</dd>
+      <dt>det A</dt><dd>${fmt(det)}</dd>
+      <dt>ker f</dt><dd>${kerTxt}</dd>
+      <dt>Im f</dt><dd>${imTxt}</dd>
+      <dt>Nullità + rango</dt><dd>${dimK} + ${rank} = 2 = dim ℝ²</dd>`;
+    const pill = (ok, s) => `<span class="pill ${ok ? 'si' : 'no'}">${ok ? '' : 'non '}${s}</span>`;
+    $('pills').innerHTML = pill(rank === 2, 'iniettiva') + pill(rank === 2, 'suriettiva') + pill(rank === 2, 'biettiva');
+    let e;
+    if (rank === 2) e = `Il rango è 2: le colonne sono indipendenti, quindi il nucleo è solo {0} e l’immagine è tutto il piano. Il quadratino giallo diventa un parallelogramma di area |det A| = ${fmt(Math.abs(det))}${det < 0 ? ' (con l’orientamento rovesciato, perché det A < 0)' : ''}.`;
+    else if (rank === 1) e = `Il rango è 1: le colonne sono parallele, quindi tutto il piano finisce sulla retta Im f. La retta rossa ker f viene schiacciata nell’origine. Prova a mettere v sulla retta rossa: f(v) diventa 0.`;
+    else e = `Mappa nulla: ogni vettore va in 0. Il nucleo è tutto ℝ², l’immagine è {0}; 2 + 0 = 2.`;
+    $('explain').textContent = e;
+  }
+
+  function update() { R = range(); $('tlab').textContent = 't = ' + fmt(t); draw(); facts(); }
+
+  function animate() {
+    if (reduce) { t = 1; $('t').value = 1; update(); return; }
+    playing = true; const t0 = performance.now(), D = 1600;
+    R = range();
+    const step = now => {
+      const u = Math.min(1, (now - t0) / D);
+      t = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      $('t').value = t; $('tlab').textContent = 't = ' + fmt(t); draw(); facts();
+      if (u < 1) requestAnimationFrame(step); else playing = false;
+    };
+    t = 0; requestAnimationFrame(step);
+  }
+  $('play').onclick = animate;
+  $('t').addEventListener('input', e => { t = +e.target.value; $('tlab').textContent = 't = ' + fmt(t); draw(); });
+  $('dec').addEventListener('change', draw);
+
+  // trascinamento
+  const snap = x => $('snap').checked ? Math.round(x * 2) / 2 : Math.round(x * 100) / 100;
+  cv.addEventListener('pointerdown', e => {
+    const V = cv._V; if (!V) return;
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const M = Mt(), cands = [['v', v], ['e1', apply(M, 1, 0)], ['e2', apply(M, 0, 1)]];
+    let best = null, bd = 22;
+    for (const [k, p] of cands) { const [x, y] = V.P(...p); const dd = Math.hypot(x - px, y - py); if (dd < bd) { bd = dd; best = k; } }
+    if (!best) return;
+    if (best !== 'v' && t < .98) { t = 1; $('t').value = 1; }
+    drag = best; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const r = cv.getBoundingClientRect();
+    const [x, y] = cv._V.W(e.clientX - r.left, e.clientY - r.top).map(snap);
+    if (drag === 'v') v = [x, y];
+    else if (drag === 'e1') { A[0] = x; A[2] = y; }
+    else { A[1] = x; A[3] = y; }
+    setA(A); $('tlab').textContent = 't = ' + fmt(t); draw(); facts();
+  });
+  const end = () => { if (drag) { drag = null; update(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  // ---------- esercizio guidato ----------
+  const cv2 = $('cv2');
+  const b1 = [1, 0], b2 = [1, 1], w1 = [1, 2], w2 = [3, -1], P = [2, 5];
+  const steps = [
+    { t: 'Il problema', h: `<p>Conosciamo una base 𝓑 = ((1, 0), (1, 1)) e le immagini dei suoi vettori: <span class="m">f</span>(1, 0) = (1, 2) e <span class="m">f</span>(1, 1) = (3, −1). Vogliamo <span class="m">f</span>(2, 5).</p><p>Il teorema di interpolazione dice che questi dati bastano: esiste un’unica <span class="m">f</span> lineare con queste immagini.</p>` },
+    { t: 'Procedimento 1: coordinate in 𝓑', h: `<p>Scrivo (2, 5) come combinazione dei vettori della base: α(1, 0) + β(1, 1) = (2, 5).</p><p class="big">β = 5, α = 2 − 5 = −3</p><p>Nel disegno: −3 passi lungo <span class="m">b</span>₁ (arancione) e poi 5 passi lungo <span class="m">b</span>₂ (blu).</p>` },
+    { t: 'Procedimento 2: le immagini della base', h: `<p>Disegno le immagini <span class="m">f</span>(<span class="m">b</span>₁) = (1, 2) e <span class="m">f</span>(<span class="m">b</span>₂) = (3, −1). Sono vettori di arrivo: possono puntare ovunque.</p>` },
+    { t: 'Procedimento 3: stessa ricetta, nuovi ingredienti', h: `<p>La linearità conserva le combinazioni: uso gli stessi coefficienti −3 e 5 sulle immagini.</p><p class="big">f(2, 5) = −3·(1, 2) + 5·(3, −1) = (12, −11)</p>` },
+    { t: 'L’errore tipico', h: `<p>(2, 5) sono coordinate <b>canoniche</b>, non coordinate in 𝓑. Se usassi 2 e 5 come coefficienti otterrei 2·(1, 2) + 5·(3, −1) = (17, 1), il punto grigio: è sbagliato.</p><p>Controllo veloce: prima trova α e β, poi applica <span class="m">f</span>.</p>` },
+  ];
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cv2);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const V = view(w, h, -5, 19, -13, 7);
+    axes(ctx, V, 20, w, h);
+    const O = [0, 0];
+    if (s <= 1) {
+      arrow(ctx, V, 0, 0, ...b1, css('--e1'), 3); label(ctx, V, ...b1, 'b₁', css('--e1'), 4, 18);
+      arrow(ctx, V, 0, 0, ...b2, css('--e2'), 3); label(ctx, V, ...b2, 'b₂', css('--e2'), 6, -6);
+      arrow(ctx, V, 0, 0, ...P, css('--viola'), 3.5); label(ctx, V, ...P, 'v = (2, 5)', css('--viola'));
+      if (s === 1) {
+        arrow(ctx, V, 0, 0, -3, 0, css('--e1'), 2, [5, 5]); label(ctx, V, -3, 0, '−3 b₁', css('--e1'), -14, 20);
+        arrow(ctx, V, -3, 0, 2, 5, css('--e2'), 2, [5, 5]); label(ctx, V, -0.5, 2.5, '+5 b₂', css('--e2'), -52, 0);
+      }
+    } else {
+      ctx.save(); ctx.globalAlpha = .25;
+      arrow(ctx, V, 0, 0, ...P, css('--viola'), 2); ctx.restore();
+      arrow(ctx, V, 0, 0, ...w1, css('--e1'), 3); label(ctx, V, ...w1, 'f(b₁)', css('--e1'), -40, -6);
+      arrow(ctx, V, 0, 0, ...w2, css('--e2'), 3); label(ctx, V, ...w2, 'f(b₂)', css('--e2'), 4, 20);
+      if (s >= 3) {
+        arrow(ctx, V, 0, 0, -3, -6, css('--e1'), 2, [5, 5]); label(ctx, V, -3, -6, '−3 f(b₁)', css('--e1'), -10, 20);
+        arrow(ctx, V, -3, -6, 12, -11, css('--e2'), 2, [5, 5]); label(ctx, V, 4.5, -8.5, '+5 f(b₂)', css('--e2'), -20, -10);
+        arrow(ctx, V, 0, 0, 12, -11, css('--viola'), 3.5); label(ctx, V, 12, -11, 'f(v) = (12, −11)', css('--viola'), -60, 24);
+      }
+      if (s === 4) {
+        arrow(ctx, V, 0, 0, 17, 1, css('--muted'), 2.5, [3, 4]); label(ctx, V, 17, 1, '(17, 1) ✗', css('--muted'), -50, -10);
+      }
+    }
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  // ---------- avvio ----------
+  const redraw = () => { draw(); drawStep(); };
+  new ResizeObserver(redraw).observe(cv);
+  new ResizeObserver(drawStep).observe(cv2);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redraw);
+  update(); renderStep();
+})();
+</script>

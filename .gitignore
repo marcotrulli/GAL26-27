@@ -1,0 +1,7 @@
+# Contengono percorsi del computer locale
+riassunti/versioni/stato.json
+py3
+# File temporanei
+.prova.typ
+__pycache__/
+*.pyc
