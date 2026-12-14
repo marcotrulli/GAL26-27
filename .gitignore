@@ -5,3 +5,6 @@ py3
 .prova.typ
 __pycache__/
 *.pyc
+# Copie di lavoro create da automazione_dispense (restano solo sul PC)
+riassunti/versioni_guida/
+riassunti/pagine_nuove/
