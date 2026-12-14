@@ -14,6 +14,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 | Fare esercizi fino alle applicazioni lineari | [`GAL_Eserciziario_fino_applicazioni_lineari.pdf`](GAL_Eserciziario_fino_applicazioni_lineari.pdf) (47 esercizi con soluzioni) |
 | Vedere i polinomi in tutto il programma | [`GAL_Polinomi_in_algebra_lineare.pdf`](GAL_Polinomi_in_algebra_lineare.pdf) |
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
+| Preparare l'orale | [`esami/Lista_possibili_domande_orale.pdf`](esami/Lista_possibili_domande_orale.pdf) (domande proposte dal docente) |
 | Vedere le applicazioni lineari muoversi | [`animazioni/`](animazioni/): video e pagina interattiva |
 
 ## Contenuto
@@ -29,6 +30,7 @@ Il repository contiene le note del corso, i temi d'esame degli anni passati, i f
 - `esami/`: 61 temi d'esame (prove in itinere e appelli) dal 2021-22 al 2025-26.
   - Dal 2021-22 al 2024-25 il corso aveva un altro docente. Ci sono Parte A e Parte B, senza soluzioni.
   - Il 2025-26 ha le versioni V1 e V2 e la cartella `Soluzioni/` con 6 svolgimenti.
+- `esami/Lista_possibili_domande_orale.pdf`: 5 pagine di possibili domande per l'esame orale, divise per argomento. Il docente avverte che la lista non le esaurisce tutte.
 
 ### Materiale scritto da noi
 
