@@ -13,7 +13,7 @@ Contiene il materiale del corso, i temi d'esame degli anni passati e il material
 | Fare esercizi svolti passo per passo | [`esercizi/GAL_Esercizi_Guidati.pdf`](esercizi/GAL_Esercizi_Guidati.pdf): 129 esercizi; 1–80 per il primo midterm, 81–129 per il secondo |
 | Fare esercizi da solo, con le soluzioni alla fine | [`esercizi/GAL_Eserciziario_fino_applicazioni_lineari.pdf`](esercizi/GAL_Eserciziario_fino_applicazioni_lineari.pdf) (47 esercizi) |
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
-| Preparare l'orale | [`corso/Lista_possibili_domande_orale.pdf`](corso/Lista_possibili_domande_orale.pdf) |
+| Preparare l'orale | [`orale/GAL_Domande_Orale.pdf`](orale/GAL_Domande_Orale.pdf): le 128 domande della [lista del docente](corso/Lista_possibili_domande_orale.pdf), ognuna con risposta, enunciato, esempio, esercizio e scaletta (160 pagine) |
 | Leggere le note del corso più recenti | [`riassunti/versioni/GAL_2026-12-13.pdf`](riassunti/versioni/GAL_2026-12-13.pdf) (126 pagine) |
 | Vedere le applicazioni lineari muoversi | [`animazioni/`](animazioni/): video e pagina interattiva |
 | Iniziare il §17 (spazi euclidei) | [`animazioni/spazi_euclidei.html`](animazioni/spazi_euclidei.html): mappa del capitolo, 2 laboratori e 5 esercizi grafici; video introduttivo `spazi_euclidei.mp4` |
@@ -26,6 +26,7 @@ gal/
 ├── esercizi/           esercizi svolti (PDF) e loro sorgenti
 ├── esami/              temi d'esame 2021-22 … 2025-26
 ├── corso/              materiale del docente: info, regole, domande d'orale, fogli, note vecchie
+├── orale/              le 128 domande d'orale con risposte e scalette (PDF) e sorgenti Typst
 ├── animazioni/         video, pagina interattiva e istruzioni per crearne altre
 ├── guida_sorgente/     sorgente Typst della guida
 └── riassunti/          note del corso scaricate in automatico, riassunto e registro delle modifiche
@@ -69,6 +70,12 @@ Cartella gestita dal programma che scarica le note da WeBeep e aggiorna la guida
 - `Riassunto_GAL.md` e `Riassunto_GAL.html`: riassunto breve; la versione HTML mostra le formule con MathJax.
 - `Modifiche_guida_GAL.md`: registro delle modifiche alla guida a ogni nuova versione delle note, con i refusi trovati.
 
+### `orale/` (scritto da noi)
+
+- `GAL_Domande_Orale.pdf`: le 128 domande della lista per l'orale, una per pagina. Ogni domanda ha le voci Temi, Risposta, Enunciato (con il numero delle note), Dimostrazione, Esempio, Figura, Esercizio e Scaletta in grassetto, più una fascia stretta per gli appunti. In fondo un'appendice raccoglie tutte le scalette.
+- Fonte principale: le note del corso del 13 dicembre 2026; integrazioni dalla guida e dagli esercizi guidati.
+- `sorgenti/`: file Typst. `domande_orale.typ` è il file principale, `orale_comune.typ` contiene lo stile, `sez_M.typ` … `sez_Q.typ` le sei sezioni.
+
 ### `animazioni/`
 
 - `applicazioni_lineari.mp4`: video di circa 80 secondi su applicazioni lineari, nucleo, immagine e rango (§15 della guida).
@@ -105,6 +112,10 @@ typst compile --root . esercizi/sorgenti/eserciziario.typ esercizi/GAL_Esercizia
 
 ```bash
 typst compile --root . esercizi/sorgenti/polinomi.typ guide/GAL_Polinomi_in_algebra_lineare.pdf
+```
+
+```bash
+typst compile --root . orale/sorgenti/domande_orale.typ orale/GAL_Domande_Orale.pdf
 ```
 
 ## Creare una nuova animazione con un agente
