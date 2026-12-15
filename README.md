@@ -87,6 +87,8 @@ Cartella gestita dal programma che scarica le note da WeBeep e aggiorna la guida
   - Laboratorio 1: si trascinano v e w e si vedono ⟨v, w⟩, norme, angolo, proiezione e distanza, anche con la matrice di Gram G = (1 1; 1 2).
   - Laboratorio 2: si sceglie una matrice simmetrica e si vedono le curve q = ±1, gli autovettori ortogonali, PᵀAP = D e la classificazione.
   - 5 esercizi con correzione: proiezione guidata, ortogonalità da trascinare, Gram-Schmidt, matrice di una forma quadratica, quiz sul segno.
+- `recap_affini_diagonalizzazione.mp4`: video con voce di circa 7 minuti e mezzo che ripassa i §14–16 (sottospazi affini, applicazioni lineari, diagonalizzazione): cose da sapere per gli esercizi e come leggere le consegne.
+- `video_recap_affini_diagonalizzazione.py`: script del video con voce. La voce è generata in locale con [Piper](https://github.com/rhasspy/piper) e la voce italiana `it_IT-paola-medium`: prima `python video_recap_affini_diagonalizzazione.py audio <modello.onnx>`, poi `python video_recap_affini_diagonalizzazione.py video`. I file audio intermedi finiscono in `recap_audio/`, che non è nel repository.
 - `video_spazi_euclidei.py`: script che genera il video. Con `python video_spazi_euclidei.py anteprima prova titolo:3` salva solo alcuni fotogrammi PNG.
 - [`ISTRUZIONI_ANIMAZIONI.md`](animazioni/ISTRUZIONI_ANIMAZIONI.md): regole di stile delle animazioni (colori, layout, struttura delle scene, controlli finali).
 
