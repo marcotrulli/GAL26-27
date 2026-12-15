@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio spazi euclidei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Stesso stile di applicazioni_lineari.html: palette della Guida ragionata di GAL
+   (blu titoli, verde formule, ocra metodo, rosso esame). */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8; --grigio: #8a94a3;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+section > .head { display: grid; gap: 4px; margin-bottom: 12px; }
+
+/* mappa del capitolo */
+.map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 980px) { .map { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .map { grid-template-columns: minmax(0, 1fr); } }
+.blk { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.blk .n { font: 600 12px var(--f-mono); color: var(--c); }
+.blk h3 { font-family: var(--f-display); font-size: 19px; line-height: 1.2; }
+.blk ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); display: grid; gap: 2px; }
+.blk p { font-size: 13.5px; }
+.bridge { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 12px; }
+.bridge .arrow { font-size: 22px; color: var(--ocra); }
+@media (max-width: 700px) { .bridge { grid-template-columns: minmax(0, 1fr); } .bridge .arrow { transform: rotate(90deg); justify-self: center; } }
+
+/* laboratori */
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; }
+canvas.drag { cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-bg); color: var(--verde); font-weight: 600; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input, .matrix .cell { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.matrix .cell { border-style: dashed; color: var(--muted); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 30ch; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.pill.neutro { color: var(--ocra); border-color: var(--ocra); background: var(--ocra-bg); }
+.explain { font-size: 14px; }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+/* esercizi */
+.ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .ex-grid { grid-template-columns: minmax(0, 1fr); } }
+.ex { display: grid; gap: 10px; align-content: start; }
+.ex .tag { font: 600 12px var(--f-mono); color: var(--ocra); }
+.ex canvas { max-width: 420px; justify-self: center; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row input[type="text"] { width: 72px; font: 600 15px var(--f-mono); text-align: center; padding: 5px 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.fb { font-size: 14px; padding: 8px 12px; border-radius: 8px; display: none; }
+.fb.ok { display: block; color: var(--verde); background: var(--verde-bg); border: 1px solid var(--verde); }
+.fb.ko { display: block; color: var(--rosso); background: var(--rosso-bg); border: 1px solid var(--rosso); }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 9em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+details { font-size: 14.5px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §17 della guida • cap. 5 delle note</div>
+    <h1>Spazi euclidei: misurare con il prodotto scalare</h1>
+    <p class="lead">Fino al §16 le matrici trasformavano vettori. Ora impariamo a <b>misurarli</b>: lunghezze, angoli, distanze e il punto più vicino su un sottospazio. Alla fine le matrici simmetriche e le forme quadratiche collegano tutto alla diagonalizzazione. Trascina i vettori, cambia le matrici e risolvi gli esercizi in fondo.</p>
+  </header>
+
+  <!-- ===================== MAPPA ===================== -->
+  <section aria-label="Mappa del capitolo">
+    <div class="head">
+      <div class="eyebrow">Mappa del capitolo</div>
+      <h2>Cosa tratta il §17, in cinque blocchi</h2>
+    </div>
+    <div class="map">
+      <div class="blk" style="--c: var(--blu)"><span class="n">17.1 – 17.3</span><h3>Forme bilineari e prodotto scalare</h3>
+        <ul><li>forma bilineare e matrice di Gram</li><li>cambio base per congruenza: <span class="mono">PᵀGP</span></li><li>simmetrica + definita positiva = prodotto scalare</li></ul></div>
+      <div class="blk" style="--c: var(--viola)"><span class="n">17.4 – 17.6</span><h3>Norma, angolo, ortogonalità</h3>
+        <ul><li>‖v‖, distanza, coseno dell’angolo</li><li>Cauchy-Schwarz e triangolare</li><li>ortogonali ⟺ ⟨v, w⟩ = 0</li></ul></div>
+      <div class="blk" style="--c: var(--verde)"><span class="n">17.7 – 17.13</span><h3>Gram-Schmidt, proiezioni, distanze</h3>
+        <ul><li>base ortonormale da una base qualsiasi</li><li>complemento ortogonale W<sup>⊥</sup></li><li>proiezione = punto più vicino</li><li>prodotto vettoriale, distanze affini</li></ul></div>
+      <div class="blk" style="--c: var(--ocra)"><span class="n">17.14 – 17.19</span><h3>Matrici ortogonali e teorema spettrale</h3>
+        <ul><li>PᵀP = I: rotazioni e riflessioni</li><li>A = Aᵀ ⟺ base ortonormale di autovettori</li><li>decomposizione spettrale</li></ul></div>
+      <div class="blk" style="--c: var(--rosso)"><span class="n">17.20 – 17.27</span><h3>Forme quadratiche e Sylvester</h3>
+        <ul><li>q(v) = vᵀAv, termine misto diviso 2</li><li>segno: definita, semidefinita, indefinita</li><li>segnatura, Sylvester, Cartesio, nord-ovest</li></ul></div>
+    </div>
+    <div class="bridge">
+      <p><b>§16</b>: diagonalizzare significa trovare <span class="m">P</span> con <span class="mono">P⁻¹AP = D</span>. Gli autovettori possono formare angoli qualsiasi.</p>
+      <span class="arrow" aria-hidden="true">→</span>
+      <p><b>§17</b>: se <span class="mono">A = Aᵀ</span>, gli autovettori si scelgono perpendicolari e di lunghezza 1. Allora <span class="mono">P⁻¹ = Pᵀ</span> e la formula diventa <span class="mono">PᵀAP = D</span>.</p>
+    </div>
+  </section>
+
+  <!-- ===================== LAB 1 ===================== -->
+  <section aria-label="Laboratorio prodotto scalare">
+    <div class="head">
+      <div class="eyebrow">Laboratorio 1 • §17.3 – 17.11</div>
+      <h2>Prodotto scalare, angolo e proiezione</h2>
+    </div>
+    <div class="lab">
+      <div class="stage">
+        <canvas id="cv1" class="drag" aria-label="Piano con i vettori v e w, l'angolo e la proiezione di v sulla retta di w"></canvas>
+        <div class="legend">
+          <span style="--c: var(--viola)">v (trascinabile)</span>
+          <span style="--c: var(--e2)">w (trascinabile)</span>
+          <span style="--c: var(--verde)">W = Span(w) e π(v)</span>
+          <span style="--c: var(--rosso)">resto v − π(v)</span>
+          <span style="--c: var(--grigio)">vettori di norma 1</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <h3>Quale prodotto scalare?</h3>
+          <div class="presets" id="gsel"></div>
+          <p class="colnote" id="gnote" style="max-width:none"></p>
+          <div class="presets" id="vwpre"></div>
+          <label class="check"><input type="checkbox" id="snap1" checked> Aggancia alla griglia (passo 0,5)</label>
+        </div>
+        <div class="card" aria-live="polite">
+          <h3>Cosa sta succedendo</h3>
+          <dl class="facts" id="facts1"></dl>
+          <div class="pills" id="pills1"></div>
+          <p class="explain" id="explain1"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LAB 2 ===================== -->
+  <section aria-label="Laboratorio forme quadratiche">
+    <div class="head">
+      <div class="eyebrow">Laboratorio 2 • §17.17 – 17.25</div>
+      <h2>Matrici simmetriche: teorema spettrale e forme quadratiche</h2>
+    </div>
+    <div class="lab">
+      <div class="stage">
+        <canvas id="cv2" aria-label="Curve di livello della forma quadratica e assi degli autovettori"></canvas>
+        <div class="legend">
+          <span style="--c: var(--verde)">q = 1</span>
+          <span style="--c: var(--rosso)">q = −1</span>
+          <span style="--c: var(--ocra)">q = 0 (rette)</span>
+          <span style="--c: var(--e1)">autovettore d₁</span>
+          <span style="--c: var(--e2)">autovettore d₂</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <h3>La matrice simmetrica A</h3>
+          <div class="matrix-row">
+            <div class="matrix" role="group" aria-label="Matrice A simmetrica">
+              <input id="qa" type="number" step="0.5" value="1" aria-label="a11">
+              <input id="qb" type="number" step="0.5" value="2" aria-label="a12 = a21">
+              <span class="cell" id="qb2" aria-hidden="true">2</span>
+              <input id="qc" type="number" step="0.5" value="1" aria-label="a22">
+            </div>
+            <p class="colnote">Il numero fuori diagonale è uno solo: A = Aᵀ. Nel polinomio compare <b>raddoppiato</b>.</p>
+          </div>
+          <p class="mono" id="qpoly" style="font-size:15px"></p>
+          <div class="presets" id="qpre"></div>
+        </div>
+        <div class="card" aria-live="polite">
+          <h3>Cosa sta succedendo</h3>
+          <dl class="facts" id="facts2"></dl>
+          <div class="pills" id="pills2"></div>
+          <p class="explain" id="explain2"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>Il prodotto scalare è un «righello» algebrico: da un solo numero ⟨<span class="m">v</span>, <span class="m">w</span>⟩ ricavi lunghezze (‖<span class="m">v</span>‖ = √⟨<span class="m">v</span>, <span class="m">v</span>⟩) e angoli. Proiettare <span class="m">v</span> su <span class="m">W</span> significa trovare il punto di <span class="m">W</span> più vicino a <span class="m">v</span>: il resto è perpendicolare a <span class="m">W</span>.</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Nel laboratorio 1 scegli <span class="mono">G = (1 1; 1 2)</span>: i vettori di norma 1 non stanno più su un cerchio ma su un’ellisse, e «ortogonale» non vuol dire più perpendicolare a occhio. Nel laboratorio 2 gli assi degli autovettori sono <b>sempre</b> perpendicolari: è il teorema spettrale.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p>Nella proiezione si divide per ‖<span class="m">b</span>‖², e la formula vale solo con una base <b>ortogonale</b> di <span class="m">W</span>. Nella matrice di una forma quadratica il termine misto va diviso per 2: <span class="mono">x² + 4xy + y²</span> ha <span class="mono">A = (1 2; 2 1)</span>.</p>
+    </div></div>
+  </section>
+
+  <!-- ===================== ESERCIZI ===================== -->
+  <section aria-label="Esercizi">
+    <div class="head">
+      <div class="eyebrow">Esercizi grafici</div>
+      <h2>Prova tu: cinque esercizi con correzione</h2>
+      <p class="lead">Ogni esercizio controlla la risposta e mostra il disegno. Se sbagli, il messaggio dice qual è l’errore tipico.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:18px" aria-label="Esercizio guidato">
+      <div class="eyebrow">Esercizio 1 • guidato • proiezione e distanza (§17.9)</div>
+      <h2>Il punto di <span class="m">W</span> più vicino a <span class="m">v</span></h2>
+      <div class="steps">
+        <div class="stage"><canvas id="cvS" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+        <div class="panel">
+          <div class="steptext" id="steptext"></div>
+          <div class="stepnav">
+            <button id="prev">← Indietro</button>
+            <button id="next" class="primary">Avanti →</button>
+            <div class="dots" id="dots"></div>
+          </div>
+          <details>
+            <summary>Prova tu: con lo stesso W, proietta u = (0, 5)</summary>
+            <p style="margin-top:6px">⟨<span class="m">u</span>, <span class="m">b</span>⟩ = 0·1 + 5·2 = 10 e ‖<span class="m">b</span>‖² = 5, quindi π(<span class="m">u</span>) = 2·(1, 2) = <b class="mono">(2, 4)</b>. Il resto è (−2, 1): controllo ⟨(−2, 1), (1, 2)⟩ = −2 + 2 = 0. Distanza √5.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="ex-grid">
+      <div class="card ex">
+        <span class="tag">Esercizio 2 • ortogonalità (§17.6)</span>
+        <h3>Trascina w finché è ortogonale a v = (2, 1)</h3>
+        <canvas id="cvO" class="drag" aria-label="Trascina il vettore w"></canvas>
+        <div class="row"><span class="mono" id="oval"></span><button id="ocheck" class="primary">Controlla</button></div>
+        <div class="fb" id="ofb"></div>
+      </div>
+
+      <div class="card ex">
+        <span class="tag">Esercizio 3 • Gram-Schmidt (§17.7)</span>
+        <h3>b₁ = (1, 2), b₂ = (3, 1). Calcola c₂.</h3>
+        <p>Con <span class="m">c</span>₁ = <span class="m">b</span>₁, vale <span class="mono">c₂ = b₂ − ⟨b₂, c₁⟩/‖c₁‖² · c₁</span>.</p>
+        <canvas id="cvG" aria-label="Disegno di Gram-Schmidt"></canvas>
+        <div class="row">c₂ = ( <input type="text" id="g1" aria-label="prima componente di c2" inputmode="decimal"> , <input type="text" id="g2" aria-label="seconda componente di c2" inputmode="decimal"> ) <button id="gcheck" class="primary">Controlla</button></div>
+        <div class="fb" id="gfb"></div>
+      </div>
+
+      <div class="card ex">
+        <span class="tag">Esercizio 4 • dal polinomio alla matrice (§17.21)</span>
+        <h3>Scrivi la matrice di q = 3x² − 6xy + y²</h3>
+        <div class="row">A = ( <input type="text" id="m1" aria-label="a11" inputmode="decimal"> <input type="text" id="m2" aria-label="a12" inputmode="decimal"> ; <span class="mono" id="m2b">·</span> <input type="text" id="m3" aria-label="a22" inputmode="decimal"> ) <button id="mcheck" class="primary">Controlla</button></div>
+        <canvas id="cvM" aria-label="Curve di livello della forma"></canvas>
+        <div class="fb" id="mfb"></div>
+      </div>
+
+      <div class="card ex">
+        <span class="tag">Esercizio 5 • il segno di q (§17.22, 17.25)</span>
+        <h3>Classifica la forma: <span class="mono" id="cpoly"></span></h3>
+        <div class="presets" id="cbtn"></div>
+        <canvas id="cvC" aria-label="Curve di livello della forma da classificare"></canvas>
+        <div class="row"><button id="cnew">Nuova forma</button><span class="mono" id="cscore"></span></div>
+        <div class="fb" id="cfb"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §17 della Guida ragionata di GAL (note del corso, cap. 5): G = (1 1; 1 2) da §17.3, x² + 4xy + y² e 2x² + 2xy + y² da §17.25, gli esempi in ℝ² della Definizione 5.48. Video introduttivo: <span class="mono">spazi_euclidei.mp4</span>. Pagina di studio personale.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const EPS = 1e-9;
+
+  // ---------- numeri ----------
+  const fmt = x => {
+    if (Math.abs(x) < 1e-9) x = 0;
+    const r = Math.round(x * 100) / 100;
+    const s = Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2).replace(/0$/, '').replace('.', ',');
+    return (r < 0 ? '−' : '') + s;
+  };
+  const vec = (x, y) => `(${fmt(x)}, ${fmt(y)})`;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const nice = (x, y) => {
+    for (const k of [1, 2, 3, 4, 5, 6]) {
+      const m = Math.max(Math.abs(x), Math.abs(y));
+      if (m < EPS) return [0, 0];
+      const X = x / m * k, Y = y / m * k;
+      if (Math.abs(X - Math.round(X)) < 1e-6 && Math.abs(Y - Math.round(Y)) < 1e-6) {
+        let p = Math.round(X), q = Math.round(Y);
+        const g = gcd(Math.abs(p), Math.abs(q)) || 1; p /= g; q /= g;
+        if (p < 0 || (p === 0 && q < 0)) { p = -p; q = -q; }
+        return [p, q];
+      }
+    }
+    return null;
+  };
+  const num = s => { const x = parseFloat(String(s).trim().replace(',', '.').replace('−', '-')); return x; };
+  const parseFrac = s => {
+    s = String(s).trim().replace(',', '.').replace('−', '-');
+    if (s.includes('/')) { const [a, b] = s.split('/').map(Number); return b ? a / b : NaN; }
+    return s === '' ? NaN : Number(s);
+  };
+
+  // autovalori e autovettori di (a b; b c)
+  function eig2(a, b, c) {
+    const m = (a + c) / 2, r = Math.hypot((a - c) / 2, b);
+    const l1 = m + r, l2 = m - r;
+    let e1;
+    if (Math.abs(b) > EPS) { e1 = [b, l1 - a]; }
+    else e1 = a >= c ? [1, 0] : [0, 1];
+    const n = Math.hypot(...e1); e1 = [e1[0] / n, e1[1] / n];
+    return { l1, l2, e1, e2: [-e1[1], e1[0]] };
+  }
+  function classify(a, b, c) {
+    const det = a * c - b * b, tr = a + c, t = 1e-9;
+    if (det > t) return tr > 0 ? 'definita positiva' : 'definita negativa';
+    if (det < -t) return 'indefinita';
+    if (tr > t) return 'semidefinita positiva';
+    if (tr < -t) return 'semidefinita negativa';
+    return 'nulla';
+  }
+  function signature(a, b, c) {
+    const { l1, l2 } = eig2(a, b, c), s = [0, 0, 0];
+    for (const l of [l1, l2]) s[Math.abs(l) < 1e-9 ? 2 : l > 0 ? 0 : 1]++;
+    return `(${s.join(', ')})`;
+  }
+  const poly = (a, b, c) => {
+    const terms = [[a, 'x²'], [2 * b, 'xy'], [c, 'y²']].filter(([k]) => Math.abs(k) > EPS);
+    if (!terms.length) return 'q = 0';
+    return 'q = ' + terms.map(([k, m], i) => {
+      const s = k < 0 ? '−' : '+', K = Math.abs(k), coef = Math.abs(K - 1) < EPS ? '' : fmt(K);
+      return (i === 0 ? (k < 0 ? '−' : '') : ` ${s} `) + coef + m;
+    }).join('');
+  };
+
+  // ---------- canvas ----------
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, r.width, r.height);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, xmin, xmax, ymin, ymax) {
+    const s = Math.min(w / (xmax - xmin), h / (ymax - ymin));
+    const cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
+    return {
+      s, P: (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s],
+      W: (px, py) => [(px - w / 2) / s + cx, -(py - h / 2) / s + cy],
+    };
+  }
+  function arrow(ctx, V, x0, y0, x1, y1, color, width = 3, dash = null) {
+    const [a, b] = V.P(x0, y0), [c, d] = V.P(x1, y1);
+    const len = Math.hypot(c - a, d - b);
+    if (len < 2) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    if (dash) ctx.setLineDash(dash);
+    const ux = (c - a) / len, uy = (d - b) / len, hl = Math.min(13, len * 0.45);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c - ux * hl * 0.8, d - uy * hl * 0.8); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(c, d);
+    ctx.lineTo(c - ux * hl - uy * hl * 0.45, d - uy * hl + ux * hl * 0.45);
+    ctx.lineTo(c - ux * hl + uy * hl * 0.45, d - uy * hl - ux * hl * 0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15) {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+  function axes(ctx, V, R, w, h) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    for (let k = -Math.ceil(R) - 2; k <= Math.ceil(R) + 2; k++) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    const [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+  function line(ctx, V, d, color, width = 2.5, dash = null, alpha = 1, p = [0, 0]) {
+    const n = Math.hypot(...d); if (n < EPS) return;
+    const L = 60, u = [d[0] / n, d[1] / n];
+    const [x1, y1] = V.P(p[0] - L * u[0], p[1] - L * u[1]), [x2, y2] = V.P(p[0] + L * u[0], p[1] + L * u[1]);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function seg(ctx, V, p, q, color, width = 2, dash = null, alpha = 1) {
+    const [a, b] = V.P(...p), [c, d] = V.P(...q);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.restore();
+  }
+  function dot(ctx, V, p, color, r = 6, fill = true) {
+    const [x, y] = V.P(...p);
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = fill ? color : css('--paper'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  function rightAngle(ctx, V, p, d1, d2, color, s = 0.3) {
+    const n1 = Math.hypot(...d1), n2 = Math.hypot(...d2); if (n1 < EPS || n2 < EPS) return;
+    const a = [p[0] + d1[0] / n1 * s, p[1] + d1[1] / n1 * s];
+    const b = [a[0] + d2[0] / n2 * s, a[1] + d2[1] / n2 * s];
+    const c = [p[0] + d2[0] / n2 * s, p[1] + d2[1] / n2 * s];
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.beginPath();
+    ctx.moveTo(...V.P(...a)); ctx.lineTo(...V.P(...b)); ctx.lineTo(...V.P(...c)); ctx.stroke(); ctx.restore();
+  }
+  function poly2(ctx, V, pts, color, width = 3, alpha = 1, dash = null) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = V.P(...p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke(); ctx.restore();
+  }
+  // curve q(x, y) = c, con q di matrice (a b; b c): parametriche negli assi degli autovettori
+  function levelCurves(ctx, V, a, b, c, lev, color, width = 3) {
+    const { l1, l2, e1, e2 } = eig2(a, b, c);
+    const map = (s, t) => [s * e1[0] + t * e2[0], s * e1[1] + t * e2[1]];
+    const out = [];
+    const A1 = Math.abs(l1) > 1e-9 ? lev / l1 : null, A2 = Math.abs(l2) > 1e-9 ? lev / l2 : null;
+    if (A1 !== null && A2 !== null) {
+      if (A1 > 0 && A2 > 0) {
+        const pts = []; for (let k = 0; k <= 160; k++) { const th = k / 160 * 2 * Math.PI; pts.push(map(Math.sqrt(A1) * Math.cos(th), Math.sqrt(A2) * Math.sin(th))); }
+        out.push(pts);
+      } else if (A1 > 0 && A2 < 0) {
+        for (const sg of [1, -1]) { const pts = []; for (let k = -80; k <= 80; k++) { const u = k / 80 * 3.2; pts.push(map(sg * Math.sqrt(A1) * Math.cosh(u), Math.sqrt(-A2) * Math.sinh(u))); } out.push(pts); }
+      } else if (A1 < 0 && A2 > 0) {
+        for (const sg of [1, -1]) { const pts = []; for (let k = -80; k <= 80; k++) { const u = k / 80 * 3.2; pts.push(map(Math.sqrt(-A1) * Math.sinh(u), sg * Math.sqrt(A2) * Math.cosh(u))); } out.push(pts); }
+      }
+    } else if (A1 !== null && A1 > 0) {
+      for (const sg of [1, -1]) out.push([map(sg * Math.sqrt(A1), -40), map(sg * Math.sqrt(A1), 40)]);
+    } else if (A2 !== null && A2 > 0) {
+      for (const sg of [1, -1]) out.push([map(-40, sg * Math.sqrt(A2)), map(40, sg * Math.sqrt(A2))]);
+    }
+    out.forEach(p => poly2(ctx, V, p, color, width));
+    return out.length > 0;
+  }
+  // q = 0: rette (asintoti) se indefinita o degenere
+  function zeroLines(ctx, V, a, b, c, color) {
+    const { l1, l2, e1, e2 } = eig2(a, b, c);
+    if (Math.abs(l1) < 1e-9 && Math.abs(l2) < 1e-9) return;
+    if (l1 > 1e-9 && l2 < -1e-9) {
+      const k = Math.sqrt(l1 / -l2);
+      for (const sg of [1, -1]) line(ctx, V, [e1[0] + sg * k * e2[0], e1[1] + sg * k * e2[1]], color, 2, [6, 5], .9);
+    } else if (Math.abs(l1) < 1e-9) line(ctx, V, e1, color, 2.2, [6, 5], .9);
+    else if (Math.abs(l2) < 1e-9) line(ctx, V, e2, color, 2.2, [6, 5], .9);
+  }
+  function drawForm(cv, a, b, c, opts = {}) {
+    const { ctx, w, h } = prep(cv), R = opts.R || 4;
+    const V = view(w, h, -R, R, -R, R);
+    axes(ctx, V, R, w, h);
+    const { l1, l2, e1, e2 } = eig2(a, b, c);
+    if (opts.axes !== false && !(Math.abs(l1 - l2) < 1e-9)) {
+      line(ctx, V, e1, css('--e1'), 1.6, [4, 5], .65); line(ctx, V, e2, css('--e2'), 1.6, [4, 5], .65);
+      rightAngle(ctx, V, [0, 0], e1, e2, css('--ocra'), 0.35);
+    }
+    zeroLines(ctx, V, a, b, c, css('--ocra'));
+    levelCurves(ctx, V, a, b, c, 1, css('--verde'));
+    levelCurves(ctx, V, a, b, c, -1, css('--rosso'));
+    return { V, l1, l2, e1, e2 };
+  }
+
+  // ===================== LAB 1 =====================
+  const cv1 = $('cv1');
+  const GS = [
+    ['Standard: G = I', [1, 0, 0, 1], 'Prodotto standard ⟨v, w⟩ = v₁w₁ + v₂w₂: angoli e perpendicolari come li vedi.'],
+    ['G = (1 1; 1 2) della guida', [1, 1, 1, 2], 'Prodotto con matrice di Gram G (§17.3): ⟨v, w⟩ = vᵀ G w = v₁w₁ + v₁w₂ + v₂w₁ + 2v₂w₂. È definito positivo perché vᵀGv = (x + y)² + y².'],
+  ];
+  let G = GS[0][1], gi = 0, v = [2, 1], wv = [1, 3], drag1 = null;
+  GS.forEach(([n], i) => {
+    const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => { gi = i; G = GS[i][1]; [...$('gsel').children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); upd1(); };
+    $('gsel').appendChild(b);
+  });
+  [['v = (2, 1), w = (1, 3): 45°', [2, 1], [1, 3]], ['Ortogonali', [2, 1], [-1, 2]], ['Angolo ottuso', [3, 0], [-2, 2]], ['Paralleli', [1, 2], [2, 4]]].forEach(([n, a, b]) => {
+    const btn = document.createElement('button'); btn.textContent = n;
+    btn.onclick = () => { v = a.slice(); wv = b.slice(); upd1(); };
+    $('vwpre').appendChild(btn);
+  });
+  const ip = (x, y) => x[0] * (G[0] * y[0] + G[1] * y[1]) + x[1] * (G[2] * y[0] + G[3] * y[1]);
+  const rootTxt = x => {
+    if (Math.abs(x) < EPS) return '0';
+    const r = Math.sqrt(x);
+    return Math.abs(r - Math.round(r)) < 1e-9 ? fmt(r) : `√${fmt(x)} ≈ ${fmt(r)}`;
+  };
+
+  function draw1() {
+    const { ctx, w, h } = prep(cv1), R = 5;
+    const V = view(w, h, -R, R, -R, R);
+    axes(ctx, V, R, w, h);
+    // vettori di norma 1 (cerchio o ellisse)
+    const { l1, l2, e1, e2 } = eig2(G[0], G[1], G[3]);
+    const pts = [];
+    for (let k = 0; k <= 160; k++) { const th = k / 160 * 2 * Math.PI, s = Math.cos(th) / Math.sqrt(l1), t = Math.sin(th) / Math.sqrt(l2); pts.push([s * e1[0] + t * e2[0], s * e1[1] + t * e2[1]]); }
+    poly2(ctx, V, pts, css('--grigio'), 1.6, .9, [5, 4]);
+    const ww = ip(wv, wv);
+    if (ww > EPS) {
+      line(ctx, V, wv, css('--verde'), 2.5, null, .55);
+      label(ctx, V, wv[0] * -1.15, wv[1] * -1.15, 'W', css('--verde'), 6, 4);
+      const k = ip(v, wv) / ww, p = [k * wv[0], k * wv[1]];
+      seg(ctx, V, v, p, css('--rosso'), 2.4, [6, 5]);
+      if (gi === 0) rightAngle(ctx, V, p, [v[0] - p[0], v[1] - p[1]], [-wv[0], -wv[1]], css('--rosso'), 0.3);
+      dot(ctx, V, p, css('--verde'), 6);
+      label(ctx, V, ...p, 'π(v)', css('--verde'), -36, -10);
+    }
+    // arco dell'angolo (visivo)
+    const a1 = Math.atan2(v[1], v[0]), a2 = Math.atan2(wv[1], wv[0]);
+    let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    if (Math.hypot(...v) > EPS && Math.hypot(...wv) > EPS) {
+      const [ox, oy] = V.P(0, 0), r = V.s * 0.7;
+      ctx.save(); ctx.strokeStyle = css('--ocra'); ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.arc(ox, oy, r, -a1, -(a1 + d), d > 0); ctx.stroke(); ctx.restore();
+    }
+    arrow(ctx, V, 0, 0, ...wv, css('--e2'), 3.5); label(ctx, V, ...wv, 'w', css('--e2'));
+    arrow(ctx, V, 0, 0, ...v, css('--viola'), 3.5); label(ctx, V, ...v, 'v', css('--viola'), 8, 18);
+    for (const [p, col] of [[v, '--viola'], [wv, '--e2']]) {
+      const [x, y] = V.P(...p);
+      ctx.save(); ctx.fillStyle = css(col); ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.restore();
+    }
+    cv1._V = V;
+  }
+  function facts1() {
+    const vw = ip(v, wv), vv = ip(v, v), ww = ip(wv, wv);
+    const nv = Math.sqrt(vv), nw = Math.sqrt(ww);
+    let ang = null;
+    if (nv > EPS && nw > EPS) ang = Math.acos(Math.max(-1, Math.min(1, vw / (nv * nw)))) * 180 / Math.PI;
+    const k = ww > EPS ? vw / ww : 0, p = [k * wv[0], k * wv[1]], r = [v[0] - p[0], v[1] - p[1]], dist = Math.sqrt(Math.max(0, ip(r, r)));
+    const kTxt = ww > EPS ? `${fmt(vw)} / ${fmt(ww)}` : '—';
+    $('facts1').innerHTML = `
+      <dt>v, w</dt><dd>${vec(...v)}, ${vec(...wv)}</dd>
+      <dt>⟨v, w⟩</dt><dd>${fmt(vw)}</dd>
+      <dt>‖v‖, ‖w‖</dt><dd>${rootTxt(vv)}, ${rootTxt(ww)}</dd>
+      <dt>angolo θ</dt><dd>${ang === null ? '—' : fmt(ang) + '°'}</dd>
+      <dt>π(v) su Span(w)</dt><dd>${ww > EPS ? `${kTxt} · w = ${vec(...p)}` : 'w = 0: nessuna retta'}</dd>
+      <dt>d(v, W)</dt><dd>${ww > EPS ? rootTxt(ip(r, r)) : '—'}</dd>`;
+    const pill = (cls, s) => `<span class="pill ${cls}">${s}</span>`;
+    let pills = '';
+    if (Math.abs(vw) < 1e-9) pills += pill('si', 'ortogonali');
+    else pills += pill('no', 'non ortogonali') + pill('neutro', vw > 0 ? 'angolo acuto' : 'angolo ottuso');
+    if (nv > EPS && nw > EPS && Math.abs(Math.abs(vw) - nv * nw) < 1e-9) pills += pill('neutro', 'Cauchy-Schwarz: uguaglianza, v e w paralleli');
+    $('pills1').innerHTML = pills;
+    $('gnote').textContent = GS[gi][2];
+    let e = `Il punto verde π(v) è il punto della retta W più vicino a v. Il resto v − π(v) (rosso) ha ⟨v − π(v), w⟩ = ${fmt(ip(r, wv))}: è ortogonale a W.`;
+    if (gi === 1) e += ' Con questa G il resto non sembra perpendicolare: l’ortogonalità si misura con G, non con il righello. Anche i vettori di norma 1 stanno su un’ellisse.';
+    $('explain1').textContent = e;
+  }
+  function upd1() { draw1(); facts1(); }
+  const snap = (x, on) => on ? Math.round(x * 2) / 2 : Math.round(x * 100) / 100;
+  function dragger(cv, getPts, onMove, snapEl) {
+    let cur = null;
+    cv.addEventListener('pointerdown', e => {
+      const V = cv._V; if (!V) return;
+      const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      let best = null, bd = 24;
+      for (const [k, p] of getPts()) { const [x, y] = V.P(...p); const dd = Math.hypot(x - px, y - py); if (dd < bd) { bd = dd; best = k; } }
+      if (best === null) return;
+      cur = best; cv.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (cur === null) return;
+      const r = cv.getBoundingClientRect(), on = snapEl ? snapEl.checked : true;
+      const p = cv._V.W(e.clientX - r.left, e.clientY - r.top).map(x => snap(x, on));
+      onMove(cur, p);
+    });
+    const end = () => { cur = null; };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  }
+  dragger(cv1, () => [['v', v], ['w', wv]], (k, p) => { if (k === 'v') v = p; else wv = p; upd1(); }, $('snap1'));
+
+  // ===================== LAB 2 =====================
+  const cv2 = $('cv2');
+  let Q = [1, 2, 1];
+  const qin = ['qa', 'qb', 'qc'].map($);
+  const QP = [
+    ['x² + 4xy + y²', [1, 2, 1]], ['2x² + 2xy + y²', [2, 1, 1]], ['x² − 4y²', [1, 0, -4]],
+    ['2x² (semidefinita)', [2, 0, 0]], ['−x² − 3y²', [-1, 0, -3]], ['G = (1 1; 1 2)', [1, 1, 2]],
+  ];
+  QP.forEach(([n, M]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { setQ(M); }; $('qpre').appendChild(b); });
+  qin.forEach((el, i) => el.addEventListener('input', () => { const x = num(el.value); if (!isNaN(x)) { Q[i] = x; upd2(); } }));
+  function setQ(M) { Q = M.slice(); qin.forEach((el, i) => el.value = Q[i]); upd2(); }
+  function upd2() {
+    const [a, b, c] = Q;
+    $('qb2').textContent = fmt(b);
+    $('qpoly').textContent = poly(a, b, c);
+    const { l1, l2, e1, e2 } = drawForm(cv2, a, b, c, { R: 4 });
+    const n1 = nice(...e1), n2 = nice(...e2);
+    const dir = (n, e) => n ? `Span${vec(...n)}` : `Span${vec(...e)}`;
+    const det = a * c - b * b, tr = a + c, cl = classify(a, b, c);
+    const same = Math.abs(l1 - l2) < 1e-9;
+    $('facts2').innerHTML = `
+      <dt>det A, tr A</dt><dd>${fmt(det)}, ${fmt(tr)}</dd>
+      <dt>autovalori</dt><dd>λ₁ = ${fmt(l1)}, λ₂ = ${fmt(l2)}</dd>
+      <dt>autospazi</dt><dd>${same ? 'tutto ℝ² (A = λI)' : `V(${fmt(l1)}) = ${dir(n1, e1)}, V(${fmt(l2)}) = ${dir(n2, e2)}`}</dd>
+      <dt>PᵀAP = D</dt><dd>D = diag(${fmt(l1)}, ${fmt(l2)}), P ortogonale</dd>
+      <dt>segnatura</dt><dd>${signature(a, b, c)}</dd>`;
+    const good = cl.startsWith('definita positiva');
+    $('pills2').innerHTML = `<span class="pill ${cl === 'indefinita' ? 'no' : cl.includes('semi') || cl === 'nulla' ? 'neutro' : 'si'}">${cl}</span>` +
+      `<span class="pill ${good ? 'si' : 'no'}">${good ? '' : 'non '}è un prodotto scalare</span>` +
+      (same ? '' : `<span class="pill si">autovettori ortogonali</span>`);
+    let e;
+    if (cl === 'indefinita') e = `det A = ${fmt(det)} < 0: gli autovalori hanno segni opposti. Le curve q = 1 e q = −1 sono iperboli con gli assi lungo gli autovettori; q = 0 sono le due rette ocra.`;
+    else if (cl.startsWith('definita')) e = `det A = ${fmt(det)} > 0 e tr A = ${fmt(tr)}: i due autovalori hanno lo stesso segno della traccia. La curva q = ${cl.endsWith('positiva') ? '1' : '−1'} è un’ellisse con gli assi lungo gli autovettori.`;
+    else if (cl === 'nulla') e = 'A = 0: la forma vale 0 ovunque.';
+    else e = `det A = 0: un autovalore è nullo. La forma è costante lungo la retta ocra (il nucleo di A), e le curve di livello diventano coppie di rette parallele.`;
+    e += same ? '' : ' Gli assi tratteggiati sono sempre perpendicolari perché A è simmetrica (teorema spettrale).';
+    $('explain2').textContent = e;
+  }
+
+  // ===================== ESERCIZIO 1 (guidato) =====================
+  const cvS = $('cvS');
+  const vS = [3, 1], bS = [1, 2], pS = [1, 2];
+  const steps = [
+    { t: 'Il problema', h: `<p>Sia <span class="m">W</span> = Span(<span class="m">b</span>) con <span class="m">b</span> = (1, 2), e sia <span class="m">v</span> = (3, 1). Trova la proiezione ortogonale di <span class="m">v</span> su <span class="m">W</span> e la distanza d(<span class="m">v</span>, <span class="m">W</span>).</p>` },
+    { t: 'Procedimento 1: i due prodotti scalari', h: `<p>Una base di <span class="m">W</span> con un solo vettore è già ortogonale. Calcolo</p><p class="big">⟨v, b⟩ = 3 + 2 = 5,   ‖b‖² = 1 + 4 = 5</p>` },
+    { t: 'Procedimento 2: la formula', h: `<p class="big">π(v) = ⟨v, b⟩ / ‖b‖² · b = 5/5 · (1, 2) = (1, 2)</p><p>Il punto verde è il punto di <span class="m">W</span> più vicino a <span class="m">v</span>.</p>` },
+    { t: 'Procedimento 3: il resto e il controllo', h: `<p>Il resto è <span class="m">v</span> − π(<span class="m">v</span>) = (2, −1). Controllo che sia ortogonale a <span class="m">W</span>: ⟨(2, −1), (1, 2)⟩ = 2 − 2 = 0.</p><p class="big">d(v, W) = ‖(2, −1)‖ = √5</p>` },
+    { t: 'L’errore tipico', h: `<p>Se ci si dimentica di dividere per ‖<span class="m">b</span>‖² si ottiene 5·(1, 2) = (5, 10), il punto grigio: è fuori scala e il resto non è ortogonale a <span class="m">W</span>.</p><p>Controllo veloce: il resto deve avere prodotto scalare 0 con <span class="m">b</span>.</p>` },
+  ];
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cvS);
+    const V = s === 4 ? view(w, h, -2, 6, -1.5, 10.5) : view(w, h, -1.5, 4.5, -2, 4);
+    axes(ctx, V, 12, w, h);
+    line(ctx, V, bS, css('--verde'), 2.5, null, .6);
+    label(ctx, V, 2.2, 4.4, 'W', css('--verde'), 6, 0);
+    arrow(ctx, V, 0, 0, ...bS, css('--e1'), 3); label(ctx, V, 0.5, 1, 'b', css('--e1'), -18, 0);
+    arrow(ctx, V, 0, 0, ...vS, css('--viola'), 3.5); label(ctx, V, ...vS, 'v = (3, 1)', css('--viola'), 6, 18);
+    if (s >= 2) { dot(ctx, V, pS, css('--verde'), 6); label(ctx, V, ...pS, 'π(v) = (1, 2)', css('--verde'), -100, -10); }
+    if (s >= 3) {
+      seg(ctx, V, vS, pS, css('--rosso'), 2.6, [6, 5]);
+      rightAngle(ctx, V, pS, [vS[0] - pS[0], vS[1] - pS[1]], [-bS[0], -bS[1]], css('--rosso'), 0.3);
+      label(ctx, V, 2, 1.5, '√5', css('--rosso'), 8, 0);
+    }
+    if (s === 4) { dot(ctx, V, [5, 10], css('--grigio'), 6); label(ctx, V, 5, 10, '(5, 10) ✗', css('--grigio'), -70, 22); seg(ctx, V, vS, [5, 10], css('--grigio'), 1.6, [3, 4]); }
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  // ===================== ESERCIZIO 2: ortogonalità =====================
+  const cvO = $('cvO'), vO = [2, 1];
+  let wO = [2, 2];
+  function drawO() {
+    const { ctx, w, h } = prep(cvO), R = 4;
+    const V = view(w, h, -R, R, -R, R); axes(ctx, V, R, w, h);
+    const ok = Math.abs(vO[0] * wO[0] + vO[1] * wO[1]) < 1e-9 && Math.hypot(...wO) > EPS;
+    if (cvO._show) line(ctx, V, [-1, 2], css('--verde'), 2, [6, 5], .7);
+    arrow(ctx, V, 0, 0, ...vO, css('--viola'), 3.5); label(ctx, V, ...vO, 'v', css('--viola'), 8, 18);
+    arrow(ctx, V, 0, 0, ...wO, ok ? css('--verde') : css('--e2'), 3.5); label(ctx, V, ...wO, 'w', ok ? css('--verde') : css('--e2'));
+    if (ok) rightAngle(ctx, V, [0, 0], vO, wO, css('--verde'), 0.35);
+    const [x, y] = V.P(...wO); ctx.save(); ctx.fillStyle = css('--e2'); ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.restore();
+    cvO._V = V;
+    $('oval').textContent = `w = ${vec(...wO)}   ⟨v, w⟩ = ${fmt(vO[0] * wO[0] + vO[1] * wO[1])}`;
+  }
+  dragger(cvO, () => [['w', wO]], (k, p) => { wO = p; drawO(); });
+  $('ocheck').onclick = () => {
+    const s = vO[0] * wO[0] + vO[1] * wO[1], fb = $('ofb');
+    if (Math.hypot(...wO) < EPS) { fb.className = 'fb ko'; fb.textContent = 'w = 0 è ortogonale a tutto, ma non è una direzione: scegli w ≠ 0.'; }
+    else if (Math.abs(s) < 1e-9) { fb.className = 'fb ok'; fb.textContent = `Giusto: 2·${fmt(wO[0])} + 1·${fmt(wO[1])} = 0. Tutti i vettori ortogonali a v formano la retta Span(−1, 2), cioè il complemento ortogonale di Span(v).`; cvO._show = true; drawO(); }
+    else { fb.className = 'fb ko'; fb.textContent = `⟨v, w⟩ = ${fmt(s)} ${s > 0 ? '> 0: l’angolo è acuto' : '< 0: l’angolo è ottuso'}. Serve 2x + y = 0, cioè y = −2x.`; }
+  };
+
+  // ===================== ESERCIZIO 3: Gram-Schmidt =====================
+  const cvG = $('cvG');
+  let gDone = false;
+  function drawG() {
+    const { ctx, w, h } = prep(cvG);
+    const V = view(w, h, -1.5, 3.5, -1.8, 3.2); axes(ctx, V, 5, w, h);
+    arrow(ctx, V, 0, 0, 1, 2, css('--e1'), 3); label(ctx, V, 1, 2, 'b₁ = c₁', css('--e1'));
+    arrow(ctx, V, 0, 0, 3, 1, css('--e2'), 3, gDone ? [4, 4] : null); label(ctx, V, 3, 1, 'b₂', css('--e2'), 6, 16);
+    if (gDone) {
+      seg(ctx, V, [1, 2], [3, 1], css('--ocra'), 1.6, [3, 4]);
+      arrow(ctx, V, 0, 0, 2, -1, css('--viola'), 3.5); label(ctx, V, 2, -1, 'c₂ = (2, −1)', css('--viola'), -40, 22);
+      rightAngle(ctx, V, [0, 0], [1, 2], [2, -1], css('--viola'), 0.3);
+    }
+  }
+  $('gcheck').onclick = () => {
+    const x = parseFrac($('g1').value), y = parseFrac($('g2').value), fb = $('gfb');
+    if (isNaN(x) || isNaN(y)) { fb.className = 'fb ko'; fb.textContent = 'Scrivi due numeri (anche frazioni, per esempio 1/2).'; return; }
+    if (Math.abs(x - 2) < 1e-6 && Math.abs(y + 1) < 1e-6) {
+      fb.className = 'fb ok'; fb.textContent = 'Giusto: ⟨b₂, c₁⟩ = 3 + 2 = 5, ‖c₁‖² = 5, quindi c₂ = (3, 1) − 1·(1, 2) = (2, −1). Controllo: ⟨c₁, c₂⟩ = 2 − 2 = 0. Normalizzando: d₁ = (1, 2)/√5, d₂ = (2, −1)/√5.';
+      gDone = true; drawG();
+    } else if (Math.abs(x + 2) < 1e-6 && Math.abs(y - 9) < 1e-6) {
+      fb.className = 'fb ko'; fb.textContent = 'Hai moltiplicato per ⟨b₂, c₁⟩ = 5 senza dividere per ‖c₁‖² = 5. Il coefficiente è 5/5 = 1.';
+    } else if (Math.abs(x * 1 + y * 2) < 1e-6) {
+      fb.className = 'fb ko'; fb.textContent = `${vec(x, y)} è ortogonale a b₁, ma non è c₂: c₂ deve essere b₂ meno la sua proiezione su c₁.`;
+    } else { fb.className = 'fb ko'; fb.textContent = `Controlla ⟨c₁, c₂⟩: con il tuo vettore vale ${fmt(x + 2 * y)}, deve essere 0. Ricalcola ⟨b₂, c₁⟩ = 3·1 + 1·2.`; }
+  };
+
+  // ===================== ESERCIZIO 4: matrice dal polinomio =====================
+  const cvM = $('cvM');
+  let mShow = null;
+  function drawM() {
+    if (!mShow) { const { ctx, w, h } = prep(cvM); const V = view(w, h, -3, 3, -3, 3); axes(ctx, V, 3, w, h); return; }
+    drawForm(cvM, ...mShow, { R: 3 });
+  }
+  $('m2').addEventListener('input', () => { $('m2b').textContent = $('m2').value.trim() || '·'; });
+  $('mcheck').onclick = () => {
+    const a = parseFrac($('m1').value), b = parseFrac($('m2').value), c = parseFrac($('m3').value), fb = $('mfb');
+    if ([a, b, c].some(isNaN)) { fb.className = 'fb ko'; fb.textContent = 'Riempi le tre caselle: a₁₁, a₁₂ (= a₂₁) e a₂₂.'; return; }
+    if (a === 3 && b === -3 && c === 1) {
+      fb.className = 'fb ok'; fb.textContent = 'Giusto: A = (3 −3; −3 1). Il termine misto −6xy si divide a metà: −3 sopra e −3 sotto la diagonale. det A = 3 − 9 = −6 < 0, quindi q è indefinita: le curve sono iperboli.';
+      mShow = [3, -3, 1];
+    } else if (a === 3 && b === -6 && c === 1) {
+      fb.className = 'fb ko'; fb.textContent = 'Errore tipico: hai messo tutto −6 fuori diagonale. Così xᵀAx = 3x² − 12xy + y². Va diviso per 2.';
+      mShow = null;
+    } else { fb.className = 'fb ko'; fb.textContent = `Con la tua matrice ${poly(a, b, c)}. Diagonale = coefficienti di x² e y²; fuori diagonale = metà del coefficiente di xy.`; mShow = null; }
+    drawM();
+  };
+
+  // ===================== ESERCIZIO 5: classificazione =====================
+  const cvC = $('cvC');
+  const FORME = [[1, 0, 1], [-1, 0, -3], [2, 0, 0], [1, 0, -4], [1, 2, 1], [2, 1, 1], [1, 1, 1], [-2, 1, -1], [1, -1, 1], [0, 1, 0], [-1, 0, 0], [1, 2, 4], [3, -1, -2]];
+  const CL = ['definita positiva', 'definita negativa', 'semidefinita positiva', 'semidefinita negativa', 'indefinita'];
+  let ci = 4, cAnswered = false, score = [0, 0];
+  CL.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => answerC(n); $('cbtn').appendChild(b); });
+  function newC() {
+    let k; do { k = Math.floor(Math.random() * FORME.length); } while (k === ci);
+    ci = k; cAnswered = false; $('cfb').className = 'fb';
+    $('cpoly').textContent = poly(...FORME[ci]); drawC();
+  }
+  function drawC() {
+    if (!cAnswered) { const { ctx, w, h } = prep(cvC); const V = view(w, h, -3, 3, -3, 3); axes(ctx, V, 3, w, h); label(ctx, V, -2.6, 0.3, 'rispondi per vedere le curve', css('--muted'), 0, 0, 16); return; }
+    drawForm(cvC, ...FORME[ci], { R: 3 });
+  }
+  function answerC(n) {
+    if (cAnswered) return;
+    const [a, b, c] = FORME[ci], cl = classify(a, b, c), det = a * c - b * b, tr = a + c, fb = $('cfb');
+    cAnswered = true; score[1]++;
+    const why = `A = (${fmt(a)} ${fmt(b)}; ${fmt(b)} ${fmt(c)}), det A = ${fmt(det)}, tr A = ${fmt(tr)}, segnatura ${signature(a, b, c)}.`;
+    if (n === cl) { score[0]++; fb.className = 'fb ok'; fb.textContent = `Giusto: ${cl}. ${why}`; }
+    else {
+      fb.className = 'fb ko';
+      let hint = '';
+      if (Math.abs(b) > EPS && n !== cl) hint = ' Ricorda: fuori diagonale va metà del coefficiente di xy.';
+      if (cl.startsWith('semi')) hint = ' det A = 0: c’è una direzione non nulla in cui q vale 0, quindi non è «definita».';
+      fb.textContent = `No: è ${cl}. ${why}${hint}`;
+    }
+    $('cscore').textContent = `${score[0]} / ${score[1]} corrette`;
+    drawC();
+  }
+  $('cnew').onclick = newC;
+
+  // ---------- avvio ----------
+  const redrawAll = () => { draw1(); upd2(); drawStep(); drawO(); drawG(); drawM(); drawC(); };
+  for (const [cv, f] of [[cv1, draw1], [cv2, upd2], [cvS, drawStep], [cvO, drawO], [cvG, drawG], [cvM, drawM], [cvC, drawC]]) new ResizeObserver(f).observe(cv);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redrawAll);
+  upd1(); setQ([1, 2, 1]); renderStep(); drawO(); drawG(); drawM();
+  $('cpoly').textContent = poly(...FORME[ci]); drawC();
+})();
+</script>
+</body>
+</html>

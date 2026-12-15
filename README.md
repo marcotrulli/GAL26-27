@@ -16,6 +16,7 @@ Contiene il materiale del corso, i temi d'esame degli anni passati e il material
 | Preparare l'orale | [`corso/Lista_possibili_domande_orale.pdf`](corso/Lista_possibili_domande_orale.pdf) |
 | Leggere le note del corso più recenti | [`riassunti/versioni/GAL_2026-12-13.pdf`](riassunti/versioni/GAL_2026-12-13.pdf) (126 pagine) |
 | Vedere le applicazioni lineari muoversi | [`animazioni/`](animazioni/): video e pagina interattiva |
+| Iniziare il §17 (spazi euclidei) | [`animazioni/spazi_euclidei.html`](animazioni/spazi_euclidei.html): mappa del capitolo, 2 laboratori e 5 esercizi grafici; video introduttivo `spazi_euclidei.mp4` |
 
 ## Struttura
 
@@ -73,6 +74,13 @@ Cartella gestita dal programma che scarica le note da WeBeep e aggiorna la guida
 - `applicazioni_lineari.mp4`: video di circa 80 secondi su applicazioni lineari, nucleo, immagine e rango (§15 della guida).
 - `applicazioni_lineari.html`: pagina interattiva. Si cambia la matrice, si trascinano i vettori e si vedono nucleo e immagine. Si apre con doppio clic, senza installare nulla.
 - `video_applicazioni_lineari.py`: script che genera il video (servono `numpy`, `matplotlib` e `ffmpeg`).
+- `spazi_euclidei.mp4`: video di circa 88 secondi che introduce il §17 della guida: mappa del capitolo, prodotto scalare e angolo, segno di ⟨v, w⟩, proiezione ortogonale, Gram-Schmidt, teorema spettrale e segno di una forma quadratica.
+- `spazi_euclidei.html`: pagina interattiva del §17.
+  - Mappa del capitolo in 5 blocchi (17.1–17.27) e collegamento con la diagonalizzazione del §16.
+  - Laboratorio 1: si trascinano v e w e si vedono ⟨v, w⟩, norme, angolo, proiezione e distanza, anche con la matrice di Gram G = (1 1; 1 2).
+  - Laboratorio 2: si sceglie una matrice simmetrica e si vedono le curve q = ±1, gli autovettori ortogonali, PᵀAP = D e la classificazione.
+  - 5 esercizi con correzione: proiezione guidata, ortogonalità da trascinare, Gram-Schmidt, matrice di una forma quadratica, quiz sul segno.
+- `video_spazi_euclidei.py`: script che genera il video. Con `python video_spazi_euclidei.py anteprima prova titolo:3` salva solo alcuni fotogrammi PNG.
 - [`ISTRUZIONI_ANIMAZIONI.md`](animazioni/ISTRUZIONI_ANIMAZIONI.md): regole di stile delle animazioni (colori, layout, struttura delle scene, controlli finali).
 
 ### `guida_sorgente/`
