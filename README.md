@@ -3,7 +3,7 @@
 Materiale per **Geometria e Algebra Lineare (082747)**, Politecnico di Milano, A.A. 2026/27, primo semestre.
 Corso di Ingegneria dell'Automazione, Elettrica, Elettronica e Informatica, docente Davide Frapporti.
 
-Contiene il materiale del corso, i temi d'esame degli anni passati e il materiale scritto da noi: una guida ragionata, esercizi svolti passo per passo e animazioni.
+Contiene il materiale del corso, i temi d'esame degli anni passati e il materiale scritto da noi: una guida ragionata, esercizi svolti passo per passo, video e laboratori interattivi, e un'app per fare i conti con i passaggi.
 
 ## Da dove partire
 
@@ -15,10 +15,8 @@ Contiene il materiale del corso, i temi d'esame degli anni passati e il material
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
 | Preparare l'orale | [`orale/GAL_Domande_Orale.pdf`](orale/GAL_Domande_Orale.pdf): le 128 domande della [lista del docente](corso/Lista_possibili_domande_orale.pdf), ognuna con risposta, enunciato, esempio, esercizio e scaletta (160 pagine) |
 | Leggere le note del corso più recenti | [`riassunti/versioni/GAL_2026-12-13.pdf`](riassunti/versioni/GAL_2026-12-13.pdf) (126 pagine) |
-| Vedere le applicazioni lineari muoversi | [`animazioni/`](animazioni/): video e pagina interattiva |
-| Fare i conti con vettori e matrici, con passaggi e disegni | [`app_studio/`](app_studio/): programma Python per Windows, macOS e Linux (vedi [Scaricare e usare il materiale](#scaricare-e-usare-il-materiale)) |
-| Vedere autovalori e autovettori (§16) | [`animazioni/autovalori_autovettori.html`](animazioni/autovalori_autovettori.html): laboratorio con 7 matrici ed esercizio guidato con parametro; video `autovalori_autovettori.mp4` |
-| Iniziare il §17 (spazi euclidei) | [`animazioni/spazi_euclidei.html`](animazioni/spazi_euclidei.html): mappa del capitolo, 2 laboratori e 5 esercizi grafici; video introduttivo `spazi_euclidei.mp4` |
+| Vedere gli argomenti muoversi (video e laboratori) | [`animazioni/index.html`](animazioni/index.html): sistemi e Gauss (§04), applicazioni lineari (§15), autovalori (§16), spazi euclidei (§17), coniche e quadriche (§19), ripasso con voce dei §14–16 |
+| Fare i conti su qualunque vettore o matrice, con passaggi e disegni | [`app_studio/`](app_studio/): programma con 40 operazioni per Windows, macOS e Linux (vedi [Scaricare e usare il materiale](#scaricare-e-usare-il-materiale)) |
 
 ## Scaricare e usare il materiale
 
@@ -42,8 +40,8 @@ Non serve installare niente:
 | Tipo di file | Come si apre |
 |---|---|
 | `.pdf` (guide, esercizi, orale, esami) | Con qualunque lettore PDF o con il browser |
-| `.html` in `animazioni/` | Doppio clic: si apre nel browser e funziona anche offline (senza internet cambiano solo i font) |
-| `.mp4` in `animazioni/` | Con il lettore video del sistema; se non parte, con [VLC](https://www.videolan.org/vlc/) |
+| `.html` in `animazioni/` | Doppio clic: si apre nel browser e funziona anche offline (senza internet cambiano solo i font). Si parte da `animazioni/index.html` |
+| `.mp4` nelle sottocartelle di `animazioni/` | Con il lettore video del sistema; se non parte, con [VLC](https://www.videolan.org/vlc/) |
 
 ### 3. Usare l'app di studio (`app_studio/`)
 
@@ -99,7 +97,7 @@ Serve solo a chi modifica i sorgenti.
 | ffmpeg per i video | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` / `sudo dnf install ffmpeg` |
 | numpy e matplotlib per gli script dei video | `py -m pip install numpy matplotlib` | `python3 -m pip install numpy matplotlib` | `python3 -m pip install numpy matplotlib` |
 
-I comandi per ricompilare sono nelle sezioni [Ricompilare i PDF](#ricompilare-i-pdf) e [`animazioni/`](#animazioni).
+I comandi per ricompilare i PDF sono nella sezione [Ricompilare i PDF](#ricompilare-i-pdf); quelli dei video in [`animazioni/README.md`](animazioni/README.md).
 
 ## Struttura
 
@@ -110,8 +108,10 @@ gal/
 ├── esami/              temi d'esame 2021-22 … 2025-26
 ├── corso/              materiale del docente: info, regole, domande d'orale, fogli, note vecchie
 ├── orale/              le 128 domande d'orale con risposte e scalette (PDF) e sorgenti Typst
-├── animazioni/         video, pagina interattiva e istruzioni per crearne altre
-├── app_studio/         programma Python per studiare vettori e matrici (conti esatti, passaggi, animazioni)
+├── animazioni/         video e laboratori interattivi, una sottocartella per argomento (index.html li elenca)
+│   ├── 04_sistemi_gauss/  15_applicazioni_lineari/  16_autovalori/
+│   └── 17_spazi_euclidei/  19_coniche_quadriche/  recap_14_16/
+├── app_studio/         programma Python con 40 operazioni: conti esatti, passaggi e grafici animati
 ├── guida_sorgente/     sorgente Typst della guida
 └── riassunti/          note del corso scaricate in automatico, riassunto e registro delle modifiche
 ```
@@ -162,36 +162,26 @@ Cartella gestita dal programma che scarica le note da WeBeep e aggiorna la guida
 
 ### `app_studio/` (scritto da noi)
 
-Programma Python per studiare le basi (§02, §03, §04, §05 della guida), le applicazioni lineari (§15), la diagonalizzazione (§16) e gli spazi euclidei (§17). Si inseriscono vettori (scegli `n_v` e scrivi le componenti) e matrici (scegli `m` e `n`); le caselle accettano `2`, `-1/3`, `0,5`, `sqrt(2)` e parametri come `a`.
+Programma Python per fare i conti con i passaggi scritti come all'esame e un grafico animato in ℝ² e ℝ³. Si inseriscono vettori (`n_v` componenti) e matrici (`m` × `n`); le caselle accettano `2`, `-1/3`, `0,5`, `sqrt(2)` e parametri come `a`.
 
-- 28 operazioni: somma, multiplo, combinazione lineare, prodotto scalare, norma, angolo, proiezione, prodotto vettoriale; somma e multiplo di matrici, trasposta, matrice per vettore, prodotto riga per colonna, determinante (Laplace), inversa (Gauss-Jordan), Gauss e rango, sistemi con Rouché-Capelli; nucleo, immagine e rango con nullità + rango, matrice nelle basi B e C, cambio di base P⁻¹AP (§15); autovalori e autospazi, diagonalizzazione con P e D (§16); Gram-Schmidt, proiezione su un sottospazio, prodotto scalare con matrice di Gram, teorema spettrale con Q ortogonale, forme quadratiche da matrice o da polinomio con segnatura (Cartesio) e minori di nord-ovest, anche con un parametro (§17).
-- Con un parametro (per esempio la matrice con righe (2, a) e (0, 2)) trova i valori di a da studiare a parte, li studia uno per uno e scrive la risposta finale.
-- Ogni risultato è esatto (sympy) e ha i passaggi scritti come all'esame; gli errori tipici sono segnalati in rosso.
-- Grafico animato in ℝ² e ℝ³ (il 3D si ruota col mouse), con i colori delle animazioni. Da 4 dimensioni in su restano solo i conti.
-- Avvio: doppio clic su `avvia.bat` (Windows) o `avvia.command` (macOS), oppure `./avvia.sh` (Linux e macOS). La prima volta installa PySide6, sympy, matplotlib e numpy in `app_studio/.venv`. Test: `.venv/bin/python -m pytest test_calcoli.py` (su Windows `.venv\Scripts\python -m pytest test_calcoli.py`).
-- Calcoli e passaggi girano in un processo separato: la finestra e l'animazione non si bloccano mentre sympy lavora. Per i test si può disattivare con `STUDIO_SINCRONO=1`.
-- Codice: `studio/calcoli.py` (conti e passaggi), `studio/grafica.py` (scene animate), `studio/lavagna.py` (disegno dei passaggi), `studio/finestra.py` (interfaccia). Il glossario dei termini è in [`CONTEXT.md`](CONTEXT.md).
+- 40 operazioni in 8 gruppi: vettori, matrici e sistemi, applicazioni lineari (§15), autovalori (§16), spazi euclidei (§17), rette e piani (§02, §14), sottospazi e Grassmann (§07–§10), coniche e quadriche (§19).
+- Risultati esatti (sympy), errori tipici in rosso, studio dei parametri, esportazione di grafico e passaggi in PDF o PNG.
+- Avvio, elenco completo delle operazioni e note per chi modifica il codice: [`app_studio/README.md`](app_studio/README.md).
 
-### `animazioni/`
+### `animazioni/` (scritte da noi)
 
-- `applicazioni_lineari.mp4`: video di circa 80 secondi su applicazioni lineari, nucleo, immagine e rango (§15 della guida).
-- `applicazioni_lineari.html`: pagina interattiva. Si cambia la matrice, si trascinano i vettori e si vedono nucleo e immagine. Si apre con doppio clic, senza installare nulla.
-- `video_applicazioni_lineari.py`: script che genera il video (servono `numpy`, `matplotlib` e `ffmpeg`).
-- `spazi_euclidei.mp4`: video di circa 88 secondi che introduce il §17 della guida: mappa del capitolo, prodotto scalare e angolo, segno di ⟨v, w⟩, proiezione ortogonale, Gram-Schmidt, teorema spettrale e segno di una forma quadratica.
-- `spazi_euclidei.html`: pagina interattiva del §17.
-  - Mappa del capitolo in 5 blocchi (17.1–17.27) e collegamento con la diagonalizzazione del §16.
-  - Laboratorio 1: si trascinano v e w e si vedono ⟨v, w⟩, norme, angolo, proiezione e distanza, anche con la matrice di Gram G = (1 1; 1 2).
-  - Laboratorio 2: si sceglie una matrice simmetrica e si vedono le curve q = ±1, gli autovettori ortogonali, PᵀAP = D e la classificazione.
-  - 5 esercizi con correzione: proiezione guidata, ortogonalità da trascinare, Gram-Schmidt, matrice di una forma quadratica, quiz sul segno.
-- `autovalori_autovettori.mp4`: video di 90 secondi sul §16 della guida: idea geometrica di Av = λv, polinomio caratteristico, autospazi con Gauss, diagonalizzazione con P e D, taglio non diagonalizzabile, rotazione e campo, esercizio con parametro.
-- `autovalori_autovettori.html`: pagina interattiva del §16.
-  - Laboratorio: si cambia la matrice (7 preset: esempio della guida, taglio, rotazione, 2I, radici √2, rango 1, riflessione), si trascina v o lo si fa girare, e si vedono autospazi, m_a, m_g, P e D.
-  - Esercizio guidato in 7 passi su A_a con righe (2, a) e (0, 2), con l'errore tipico; «Prova tu» con la matrice di righe (4, 1) e (2, 3).
-- `video_autovalori_autovettori.py`: script che genera il video. Con `python video_autovalori_autovettori.py anteprima prova idea:6` salva solo alcuni fotogrammi PNG.
-- `recap_affini_diagonalizzazione.mp4`: video con voce di circa 7 minuti e mezzo che ripassa i §14–16 (sottospazi affini, applicazioni lineari, diagonalizzazione): cose da sapere per gli esercizi e come leggere le consegne.
-- `video_recap_affini_diagonalizzazione.py`: script del video con voce. La voce è generata in locale con [Piper](https://github.com/rhasspy/piper) e la voce italiana `it_IT-paola-medium`: prima `python video_recap_affini_diagonalizzazione.py audio <modello.onnx>`, poi `python video_recap_affini_diagonalizzazione.py video`. I file audio intermedi finiscono in `recap_audio/`, che non è nel repository.
-- `video_spazi_euclidei.py`: script che genera il video. Con `python video_spazi_euclidei.py anteprima prova titolo:3` salva solo alcuni fotogrammi PNG.
-- [`ISTRUZIONI_ANIMAZIONI.md`](animazioni/ISTRUZIONI_ANIMAZIONI.md): regole di stile delle animazioni (colori, layout, struttura delle scene, controlli finali).
+Una sottocartella per argomento, con video (`.mp4`), pagina interattiva (`.html`) e lo script che genera il video. L'elenco completo, con durate e contenuti, è in [`animazioni/README.md`](animazioni/README.md); la pagina [`animazioni/index.html`](animazioni/index.html) apre tutto con un clic.
+
+| Cartella | Argomento |
+|---|---|
+| `04_sistemi_gauss/` | sistemi lineari, mosse di Gauss, Rouché-Capelli, parametro |
+| `15_applicazioni_lineari/` | applicazioni lineari, nucleo, immagine, rango |
+| `16_autovalori/` | autovalori, autovettori, diagonalizzazione |
+| `17_spazi_euclidei/` | prodotto scalare, proiezioni, Gram-Schmidt, teorema spettrale, forme quadratiche |
+| `19_coniche_quadriche/` | coniche e quadriche, forma canonica, galleria 3D |
+| `recap_14_16/` | ripasso con voce dei §14–16 (7 minuti e mezzo) |
+
+[`ISTRUZIONI_ANIMAZIONI.md`](animazioni/ISTRUZIONI_ANIMAZIONI.md) contiene le regole di stile per crearne altre.
 
 ### `guida_sorgente/`
 
@@ -226,11 +216,11 @@ typst compile --root . orale/sorgenti/domande_orale.typ orale/GAL_Domande_Orale.
 Le istruzioni sono scritte per essere date a un agente AI così come sono.
 Esempio di richiesta:
 
-> Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e i due file di esempio in `animazioni/`.
-> Crea video e pagina interattiva su «diagonalizzazione» (§16 della guida), con gli stessi colori e la stessa struttura.
+> Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e gli esempi in `animazioni/16_autovalori/`.
+> Crea video e pagina interattiva su «determinante» (§05 della guida), con gli stessi colori e la stessa struttura.
 
-L'agente produce `video_<argomento>.py`, `<argomento>.mp4` e `<argomento>.html`.
-Se la aggiungi al repository, aggiorna anche questo README.
+L'agente crea la cartella `animazioni/05_determinante/` con `video_<argomento>.py`, `<argomento>.mp4` e `<argomento>.html`.
+Va aggiunta anche ad `animazioni/README.md`, ad `animazioni/index.html` e alla tabella qui sopra.
 
 ## Avvertenze
 

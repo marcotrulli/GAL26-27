@@ -1,0 +1,62 @@
+# Prova l'app di studio su Linux, Windows e macOS a ogni push che tocca app_studio/.
+# 1. i test dei calcoli (pytest), senza schermo;
+# 2. il file di avvio di ogni sistema (avvia.sh / avvia.bat), che crea .venv da zero,
+#    installa le dipendenze e apre la finestra per qualche secondo salvando uno screenshot.
+name: app di studio
+
+on:
+  push:
+    paths: ["app_studio/**", ".github/workflows/app_studio.yml"]
+  pull_request:
+    paths: ["app_studio/**", ".github/workflows/app_studio.yml"]
+  workflow_dispatch:
+
+jobs:
+  prova:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    defaults:
+      run:
+        working-directory: app_studio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Librerie grafiche per Qt (solo Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
+      - name: Avvio con avvia.sh (Linux e macOS)
+        if: runner.os != 'Windows'
+        run: ./avvia.sh --foto foto.png
+
+      - name: Avvio con avvia.bat (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call avvia.bat --foto foto.png
+
+      - name: Lo screenshot esiste
+        shell: bash
+        run: test -s foto.png
+
+      - name: Test dei calcoli
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python; else PY=.venv/bin/python; fi
+          STUDIO_SINCRONO=1 $PY -m pytest -q test_calcoli.py
+
+      - name: Salva lo screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foto-${{ matrix.os }}
+          path: app_studio/foto.png
+          if-no-files-found: ignore

@@ -336,3 +336,92 @@ def test_scene_e_formule_euclidei():
                 ax = fig.add_subplot(projection="3d" if d3 else None)
                 G.SCENE[r.scena["tipo"]](ax, r.scena, u, d3)
                 FigureCanvasAgg(fig).draw()
+
+
+# ---------------------------------------------------------------- §19
+
+@pytest.mark.parametrize("q, n, atteso", [
+    ("3x^2 + 2xy + 3y^2 + 2x + 6y + 1", 2, "ellisse"),          # esempio svolto del §19
+    ("x^2 + 2y^2 - 3", 2, "ellisse"), ("xy - 1", 2, "iperbole"), ("x^2 - 2y", 2, "parabola"),
+    ("x^2 - 1", 2, "rette parallele (D)"), ("x^2 + 2xy + y^2 - 2x - 2y + 1", 2, "retta doppia (D)"),
+    ("x^2 - y^2", 2, "rette incidenti (D)"), ("x^2 + y^2 + 1", 2, "ellisse immaginaria (vuota)"),
+    ("x^2 + y^2 - 4", 2, "ellisse (circonferenza)"),
+    ("x^2 + y^2 + z^2 - 1", 3, "ellissoide (sfera)"), ("x^2 + 2y^2 + 3z^2 - 1", 3, "ellissoide"),
+    ("x^2 + y^2 - z^2 - 1", 3, "iperboloide a una falda (iperbolico)"),
+    ("x^2 + y^2 - z^2 + 1", 3, "iperboloide a due falde (ellittico)"), ("x^2 + y^2 - z^2", 3, "cono (D)"),
+    ("x^2 + y^2 + 2z", 3, "paraboloide ellittico"), ("x^2 - y^2 + 2z", 3, "paraboloide iperbolico"),
+    ("x^2 + 2y", 3, "cilindro parabolico (D)"), ("x^2 + y^2 - 1", 3, "cilindro ellittico (D)"),
+    ("x^2 - y^2 - 1", 3, "cilindro iperbolico (D)"), ("x^2 - 1", 3, "piani paralleli (D)"),
+    ("x^2 - y^2", 3, "piani incidenti (D)"),
+    ("(x+y)^2 + 2z^2 - 6(x+y+z) + 11", 3, "cilindro ellittico (D)"),     # §19, infiniti centri
+    ("x^2 + 2xy + y^2 - 2z^2 - 2x + 4y + 6z + 1", 3, "paraboloide iperbolico"),  # §19, senza centro
+])
+def test_quadriche(q, n, atteso):
+    f = C.conica if n == 2 else C.quadrica3
+    assert f(C.leggi_casella(q)).valore == atteso
+
+
+def test_quadriche_valori_della_guida():
+    def formule(r):
+        return [p[1] for riga in r.righe for p in riga.pezzi if p[0] == "f"]
+    r = C.conica(C.leggi_casella("3x^2 + 2xy + 3y^2 + 2x + 6y + 1"))
+    assert r"v_0 = \left(0,\ -1\right)" in formule(r) and "c' = b^T v_0 + c = -2" in formule(r)
+    r = C.quadrica3(C.leggi_casella("(x+y)^2 + 2z^2 - 6(x+y+z) + 11"))
+    assert any("frac{5}{2}" in f for f in formule(r))                   # c' = −5/2 (refuso delle note)
+    r = C.quadrica3(C.leggi_casella("x^2 + 2xy + y^2 - 2z^2 - 2x + 4y + 6z + 1"))
+    assert any(r"3 \sqrt{2}\,z_{3}" in f for f in formule(r))            # forma metrica del §19
+    assert any(r"\frac{5}{8}" in f and r"\frac{9}{8}" in f for f in formule(r))   # vertice (5/8, −9/8, 3/2)
+
+
+def test_quadrica_da_matrice():
+    r = C.quadrica_da_matrice(mat("A'", [[1, 0, 0], [0, 2, 0], [0, 0, -3]]))
+    assert r.valore == "ellisse"
+
+
+# ---------------------------------------------------------------- rette, piani, sottospazi
+
+def test_rette_e_piani():
+    assert C.distanza_punto_piano(vet("X", 1, 1, 1), vet("P", 0, 0, 0), vet("n", 0, 0, 1)).valore == 1
+    assert C.distanza_punto_retta(vet("X", 0, 1), vet("P", 0, 0), vet("d", 1, 1)).valore == sp.sqrt(2) / 2
+    assert C.due_rette(vet("a", 0, 0, 0), vet("b", 1, 0, 0), vet("c", 0, 1, 1), vet("e", 0, 1, 0)).valore == ("sghembe", 1)
+    assert C.due_rette(vet("a", 0, 0), vet("b", 1, 0), vet("c", 0, 1), vet("e", 2, 0)).valore == ("parallele", 1)
+    assert C.due_rette(vet("a", 0, 0, 0), vet("b", 1, 0, 0), vet("c", 0, 1, 0), vet("e", 0, 1, 0)).valore[0] == "incidenti"
+
+
+def test_sottospazi():
+    assert C.indipendenza(mat("A", [[1, 2, 3], [2, 4, 6], [1, 0, 1]])).valore == 2
+    x, y, z = sp.symbols("x y z")
+    assert C.cartesiane(mat("A", [[1, 0], [0, 1], [1, 1]])).valore == [x + y - z]
+    assert C.coordinate(vet("v", 2, 5), mat("B", [[1, 1], [0, 1]])).valore == sp.Matrix([-3, 5])   # §15
+    assert C.grassmann(mat("U", [[1, 0], [0, 1], [0, 0]]), mat("W", [[1, 0], [0, 0], [0, 1]])).valore == (3, 1)
+
+
+def test_scene_e_formule_nuove():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from matplotlib.mathtext import MathTextParser
+    from studio import grafica as G
+    parser = MathTextParser("path")
+    rs = [C.conica(C.leggi_casella(q)) for q in ("3x^2 + 2xy + 3y^2 + 2x + 6y + 1", "xy - 1", "x^2 - 2y", "x^2 - y^2")]
+    rs += [C.quadrica3(C.leggi_casella(q)) for q in ("x^2 + y^2 - z^2 - 1", "x^2 + y^2 - z^2 + 1", "x^2 + y^2 - z^2",
+                                                     "x^2 + y^2 + 2z", "x^2 + 2y", "x^2 - y^2 - 1", "x^2 - 1",
+                                                     "x^2 + 2xy + y^2 - 2z^2 - 2x + 4y + 6z + 1")]
+    rs += [C.retta(vet("P", 1, 0, 0), vet("d", 1, 1, 1)), C.piano_tre_punti(vet("P", 1, 0, 0), vet("Q", 0, 1, 0), vet("R", 0, 0, 1)),
+           C.distanza_punto_piano(vet("X", 1, 1, 1), vet("P", 0, 0, 0), vet("n", 0, 0, 1)),
+           C.distanza_punto_retta(vet("X", 0, 1), vet("P", 0, 0), vet("d", 1, 1)),
+           C.due_rette(vet("a", 0, 0, 0), vet("b", 1, 0, 0), vet("c", 0, 1, 1), vet("e", 0, 1, 0)),
+           C.indipendenza(mat("A", [[1, 2, 3], [2, 4, 6], [1, 0, 1]])), C.cartesiane(mat("A", [[1, 0], [0, 1], [1, 1]])),
+           C.coordinate(vet("v", 2, 5), mat("B", [[1, 1], [0, 1]])),
+           C.grassmann(mat("U", [[1, 0], [0, 1], [0, 0]]), mat("W", [[1, 0], [0, 0], [0, 1]]))]
+    for r in rs:
+        for riga in r.righe:
+            for pezzo in riga.pezzi:
+                if pezzo[0] == "f":
+                    parser.parse(f"${pezzo[1]}$", 100)
+        if r.scena:
+            d3 = G._dim(r.scena) == 3
+            for u in (0.0, 0.5, 1.0):
+                fig = Figure()
+                ax = fig.add_subplot(projection="3d" if d3 else None)
+                G.SCENE[r.scena["tipo"]](ax, r.scena, u, d3)
+                FigureCanvasAgg(fig).draw()

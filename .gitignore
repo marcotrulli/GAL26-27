@@ -8,8 +8,9 @@ __pycache__/
 # Copie di lavoro create da automazione_dispense (restano solo sul PC)
 riassunti/versioni_guida/
 riassunti/pagine_nuove/
-animazioni/recap_audio/
+animazioni/recap_14_16/recap_audio/
 
 # Ambiente Python dell'app di studio
 app_studio/.venv/
 .pytest_cache/
+app_studio/foto.png

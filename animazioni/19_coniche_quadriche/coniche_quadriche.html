@@ -1,0 +1,606 @@
+<title>Laboratorio coniche e quadriche</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: come applicazioni_lineari.html. Piano a sinistra, pannello "cosa sta succedendo" a destra,
+   sotto i tre riquadri e l'esercizio guidato. Palette della Guida ragionata di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93; --grigio: #8a94a3;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* matrice 2x2 in linea, con parentesi tonde */
+.mx { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: .1em .55em; margin: 0 .15em;
+  vertical-align: middle; position: relative; font-family: var(--f-mono); font-size: .92em; line-height: 1.25; text-align: center; }
+.mx.c1 { grid-template-columns: auto; }
+.mx::before, .mx::after { content: ""; position: absolute; top: 0; bottom: 0; width: .4em; border: 1.5px solid currentColor; }
+.mx::before { left: 0; border-right: none; border-radius: .5em 0 0 .5em; }
+.mx::after { right: 0; border-left: none; border-radius: 0 .5em .5em 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; flex-wrap: wrap; }
+.scrub input { flex: 1; min-width: 120px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 28ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; align-items: center; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .l1 { color: var(--e1); font-weight: 600; }
+.facts .l2 { color: var(--e2); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+.vstat { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 11em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+.steptext .err { color: var(--muted); }
+details { font-size: 14.5px; }
+details > div { margin-top: 8px; display: grid; gap: 6px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+<style>
+.coeffs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; }
+.coeffs label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.coeffs input { width: 100%; font: 600 15px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.eq { font-family: var(--f-display); font-size: 19px; color: var(--ocra); overflow-wrap: anywhere; }
+.gallery { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
+canvas.cv3 { cursor: grab; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §19 della guida • cap. 6 delle note</div>
+    <h1>Coniche e quadriche, viste sul piano e nello spazio</h1>
+    <p class="lead">Una conica è l’insieme degli zeri di <span class="m">x</span><sup>T</sup><span class="m">Ax</span> + 2<span class="m">b</span><sup>T</sup><span class="m">x</span> + <span class="m">c</span>. Con una traslazione (nel centro) e una rotazione (sugli autovettori di <span class="m">A</span>) l’equazione diventa canonica: niente termini misti, niente parte lineare. Scrivi i coefficienti, premi «Anima» e guarda la conica mettersi dritta.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano con la conica, il centro e gli assi principali"></canvas>
+      <div class="scrub">
+        <button id="play" class="primary">▶ Anima</button>
+        <input id="t" type="range" min="0" max="1" step="0.01" value="0" aria-label="Dalla posizione originale alla forma canonica">
+        <span class="mono" id="tlab">t = 0</span>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--verde)">la conica</span>
+        <span style="--c: var(--e1)">asse di λ₁</span>
+        <span style="--c: var(--e2)">asse di λ₂</span>
+        <span style="--c: var(--viola)">centro o vertice</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>L’equazione</h3>
+        <div class="coeffs" role="group" aria-label="Coefficienti della conica">
+          <label>x² <input id="k0" type="number" step="1" value="3"></label>
+          <label>xy <input id="k1" type="number" step="1" value="2"></label>
+          <label>y² <input id="k2" type="number" step="1" value="3"></label>
+          <label>x <input id="k3" type="number" step="1" value="2"></label>
+          <label>y <input id="k4" type="number" step="1" value="6"></label>
+          <label>termine noto <input id="k5" type="number" step="1" value="1"></label>
+        </div>
+        <div class="eq" id="eq"></div>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Cosa sta succedendo</h3>
+        <dl class="facts" id="facts"></dl>
+        <div class="pills" id="pills"></div>
+        <p class="explain" id="explain"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>Il centro è il punto di simmetria: lo trovi risolvendo <span class="m">A x</span> = −<span class="m">b</span>. Gli autovettori di <span class="m">A</span> sono le direzioni degli assi. Spostarsi nel centro e ruotare sugli assi non deforma la conica: cambia solo il modo di scriverla.</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Scegli «Parabola ruotata»: <span class="m">A x</span> = −<span class="m">b</span> non ha soluzione, quindi non c’è centro. Al suo posto c’è il vertice, sull’asse <span class="m">A</span>²<span class="m">x</span> = −<span class="m">Ab</span>. Poi prova «Rette incidenti»: det <span class="m">A'</span> = 0, la conica si spezza.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p>Fuori diagonale in <span class="m">A</span> e in <span class="m">b</span> va la <b>metà</b> dei coefficienti di <span class="m">xy</span>, <span class="m">x</span>, <span class="m">y</span>. La forma metrica tiene gli autovalori; quella affine solo i segni. Se chiedono la metrica, non normalizzare.</p>
+    </div></div>
+  </section>
+
+  <section class="card" aria-label="Galleria delle quadriche">
+    <div class="eyebrow">Quadriche di R³ • trascina per ruotare</div>
+    <h2>Le forme canoniche affini, una per una</h2>
+    <div class="gallery">
+      <div class="stage"><canvas id="cv3" class="cv3" aria-label="Quadrica in tre dimensioni, ruotabile"></canvas></div>
+      <div class="panel">
+        <div class="presets" id="tipi3"></div>
+        <div class="eq" id="eq3"></div>
+        <p class="explain" id="spiega3"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • esempio svolto del §19</div>
+    <h2>Classificare 3x² + 2xy + 3y² + 2x + 6y + 1 = 0</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav">
+          <button id="prev">← Indietro</button>
+          <button id="next" class="primary">Avanti →</button>
+          <div class="dots" id="dots"></div>
+        </div>
+        <details>
+          <summary>Prova tu: classifica x² + 2xy + y² − 2x + 2y = 0</summary>
+          <div>
+            <p><span class="m">A</span> = <span class="mx"><span>1</span><span>1</span><span>1</span><span>1</span></span>, <span class="m">b</span> = (−1, 1), <span class="m">c</span> = 0. Il sistema <span class="m">A x</span> = −<span class="m">b</span> dà <span class="m">x</span> + <span class="m">y</span> = 1 e <span class="m">x</span> + <span class="m">y</span> = −1: impossibile, quindi <b>senza centro</b>.</p>
+            <p>ker <span class="m">A</span> = Span(1, −1). Proietto: <span class="m">b'</span> = (−1, 1), ‖<span class="m">b'</span>‖ = √2. Autovalore non nullo: 2.</p>
+            <p>Forma metrica: 2<span class="m">z</span>₁² + 2√2 <span class="m">z</span>₂ = 0. Affine: <span class="m">w</span>₁² + 2<span class="m">w</span>₂ = 0: <b>parabola</b>, con vertice nell’origine e asse <span class="m">x</span> + <span class="m">y</span> = 0. Scegli «Parabola ruotata» nel laboratorio per vederla.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §19 della Guida ragionata di GAL (note del corso, cap. 6). Video collegato: coniche_quadriche.mp4. Per i conti completi, anche in R³, c’è l’app di studio (app_studio/). Pagina di studio personale.  <a href="../index.html">← Tutte le animazioni</a></footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EPS = 1e-9;
+
+  // ---------- numeri ----------
+  const fmt = x => {
+    if (Math.abs(x) < 1e-9) x = 0;
+    const r = Math.round(x * 100) / 100;
+    const s = Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2).replace(/0$/, '').replace('.', ',');
+    return (r < 0 ? '−' : '') + s;
+  };
+  const vec = (...v) => '(' + v.map(fmt).join(v.some(x => !Number.isInteger(Math.round(x * 100) / 100)) ? '; ' : ', ') + ')';
+  const mx = (a, b, c, d) => `<span class="mx"><span>${fmt(a)}</span><span>${fmt(b)}</span><span>${fmt(c)}</span><span>${fmt(d)}</span></span>`;
+  // radici "belle": √2, √3 … quando il valore è la radice di un intero
+  const bello = x => {
+    if (Math.abs(x - Math.round(x)) < 1e-9) return fmt(x);
+    const q = x * x;
+    if (Math.abs(q - Math.round(q)) < 1e-9) {     // √12 → 2√3
+      let n = Math.round(q), f = 1;
+      for (let k = Math.floor(Math.sqrt(n)); k > 1; k--) if (n % (k * k) === 0) { f = k; n /= k * k; break; }
+      return (x < 0 ? '−' : '') + (f > 1 ? f : '') + '√' + n;
+    }
+    return fmt(x);
+  };
+  // "a x² + b y² + c = 0" con segni e coefficienti 1 sottintesi
+  function equazione(termini) {
+    let s = '';
+    for (const [k, corpo] of termini) {
+      if (Math.abs(k) < 1e-9) continue;
+      const mod = Math.abs(k), neg = k < 0;
+      const coeff = (Math.abs(mod - 1) < 1e-9 && corpo) ? '' : bello(mod);
+      const t = coeff + (corpo ? (coeff ? ' ' : '') + corpo : '');
+      s += s ? (neg ? ' − ' : ' + ') + t : (neg ? '−' : '') + t;
+    }
+    return (s || '0') + ' = 0';
+  }
+
+  // ---------- canvas ----------
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, R) {
+    const s = Math.min(w, h) / (2 * R);
+    return { s, P: (x, y) => [w / 2 + x * s, h / 2 - y * s] };
+  }
+  function axes(ctx, V, R, w, h) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    const passo = R > 8 ? 2 : 1;
+    for (let k = -Math.ceil(R) - 1; k <= Math.ceil(R) + 1; k += passo) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    let [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15) {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+  function retta(ctx, V, p, d, color, dash = [7, 6], width = 1.8) {
+    const n = Math.hypot(d[0], d[1]); if (n < EPS) return;
+    const L = 100, u = [d[0] / n, d[1] / n];
+    const [x1, y1] = V.P(p[0] - L * u[0], p[1] - L * u[1]), [x2, y2] = V.P(p[0] + L * u[0], p[1] + L * u[1]);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function punto(ctx, V, p, color, r = 6) {
+    const [x, y] = V.P(...p);
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  }
+  // curva implicita f(x, y) = 0 con i "marching squares"
+  function implicita(ctx, V, R, f, color, width = 3, dash = null) {
+    const N = 200, h = 2 * R / N, val = [];
+    for (let i = 0; i <= N; i++) { val.push([]); for (let j = 0; j <= N; j++) val[i].push(f(-R + j * h, -R + i * h)); }
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    const interp = (x1, y1, v1, x2, y2, v2) => { const t = v1 / (v1 - v2); return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = -R + j * h, y = -R + i * h;
+      const a = val[i][j], b = val[i][j + 1], c = val[i + 1][j + 1], d = val[i + 1][j];
+      const pts = [];
+      if ((a > 0) !== (b > 0)) pts.push(interp(x, y, a, x + h, y, b));
+      if ((b > 0) !== (c > 0)) pts.push(interp(x + h, y, b, x + h, y + h, c));
+      if ((c > 0) !== (d > 0)) pts.push(interp(x + h, y + h, c, x, y + h, d));
+      if ((d > 0) !== (a > 0)) pts.push(interp(x, y + h, d, x, y, a));
+      for (let k = 0; k + 1 < pts.length; k += 2) {
+        const [p1, p2] = [V.P(...pts[k]), V.P(...pts[k + 1])];
+        ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+      }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  // ---------- algebra della conica ----------
+  // dai coefficienti dell'equazione (x², xy, y², x, y, c) ad A, b, c
+  const daCoeff = k => ({ A: [k[0], k[1] / 2, k[1] / 2, k[2]], b: [k[3] / 2, k[4] / 2], c: k[5] });
+  const q = (C, x, y) => C.A[0] * x * x + 2 * C.A[1] * x * y + C.A[3] * y * y + 2 * C.b[0] * x + 2 * C.b[1] * y + C.c;
+  function autovalori(A) {   // simmetrica 2×2: λ₁ ≤ λ₂ con autovettori unitari
+    const [a, h, , d] = A, m = (a + d) / 2, r = Math.hypot((a - d) / 2, h);
+    const l1 = m - r, l2 = m + r;
+    let v1;
+    if (Math.abs(h) > EPS) v1 = [l1 - d, h]; else v1 = Math.abs(a - l1) < Math.abs(d - l1) ? [1, 0] : [0, 1];
+    const n = Math.hypot(...v1); v1 = [v1[0] / n, v1[1] / n];
+    return { l1, l2, v1, v2: [-v1[1], v1[0]] };
+  }
+  const sgn = x => Math.abs(x) < 1e-9 ? 0 : Math.sign(x);
+  function nome(lam, centro, cp) {
+    const p = lam.length, pos = lam.filter(l => l > 0).length, neg = p - pos, s = sgn(cp);
+    if (!centro) return 'parabola';
+    const stesso = pos === p || neg === p;
+    if (p === 2) {
+      if (s === 0) return stesso ? 'punto (D)' : 'rette incidenti (D)';
+      if (stesso) return ((pos === 2) === (s < 0)) ? (Math.abs(lam[0] - lam[1]) < 1e-9 ? 'circonferenza' : 'ellisse') : 'ellisse immaginaria (vuota)';
+      return 'iperbole';
+    }
+    if (s === 0) return 'retta doppia (D)';
+    return ((pos === 1) === (s < 0)) ? 'rette parallele (D)' : 'rette parallele immaginarie (vuota, D)';
+  }
+  function analizza(k) {
+    const C = daCoeff(k), [a, h, , d] = C.A, [b1, b2] = C.b;
+    const detA = a * d - h * h;
+    const detAp = a * (d * C.c - b2 * b2) - h * (h * C.c - b2 * b1) + b1 * (h * b2 - d * b1);
+    const E = autovalori(C.A);
+    const nulla = [a, h, d].every(x => Math.abs(x) < EPS);
+    if (nulla) return { C, nulla: true };
+    let centro, v0, cp = null, bp = null, lam, P, quanti;
+    if (Math.abs(detA) > EPS) {
+      v0 = [(-b1 * d + h * b2) / detA, (-a * b2 + h * b1) / detA];
+      centro = true; quanti = 'uno'; lam = [E.l1, E.l2]; P = [E.v1, E.v2];
+    } else {
+      // rango 1: autovalore non nullo e il suo autovettore u; nucleo k
+      const [lz, u, kk] = Math.abs(E.l1) > EPS ? [E.l1, E.v1, E.v2] : [E.l2, E.v2, E.v1];
+      const bu = b1 * u[0] + b2 * u[1], bk = b1 * kk[0] + b2 * kk[1];
+      lam = [lz];
+      if (Math.abs(bk) < 1e-9) {           // b ∈ Col(A): retta di centri
+        centro = true; quanti = 'retta'; v0 = [-bu / lz * u[0], -bu / lz * u[1]]; P = [u, kk];
+      } else {                              // senza centro: vertice sull'asse
+        centro = false;
+        const a0 = -bu / lz, b0 = (bu * bu / lz - C.c) / (2 * bk);
+        v0 = [a0 * u[0] + b0 * kk[0], a0 * u[1] + b0 * kk[1]];
+        const e = bk > 0 ? kk : [-kk[0], -kk[1]];
+        bp = Math.abs(bk); P = [u, e];
+      }
+    }
+    if (centro) cp = b1 * v0[0] + b2 * v0[1] + C.c;
+    return { C, detA, detAp, E, centro, quanti, v0, cp, bp, lam, P, tipo: nome(lam, centro, cp) };
+  }
+  function formaMetrica(S) {
+    if (S.centro) return equazione(S.lam.map((l, i) => [l, `z${'₁₂'[i]}²`]).concat([[S.cp, '']]));
+    return equazione([[S.lam[0], 'z₁²'], [2 * S.bp, 'z₂']]);
+  }
+  function formaAffine(S) {
+    const segni = S.lam.map(sgn).sort((x, y) => y - x);
+    if (S.centro) return equazione(segni.map((s, i) => [s, `w${'₁₂'[i]}²`]).concat([[sgn(S.cp), '']]));
+    return equazione([[1, 'w₁²'], [2, 'w₂']]);
+  }
+
+  // ---------- laboratorio ----------
+  const inp = [0, 1, 2, 3, 4, 5].map(i => $('k' + i));
+  let K = [3, 2, 3, 2, 6, 1], t = 0;
+  const presets = [
+    ['Esempio della guida', [3, 2, 3, 2, 6, 1]],
+    ['Ellisse x² + 2y² = 3', [1, 0, 2, 0, 0, -3]],
+    ['Iperbole xy = 1', [0, 1, 0, 0, 0, -1]],
+    ['Iperbole ruotata', [1, 4, 1, 0, 0, -2]],
+    ['Parabola x² − 2y = 0', [1, 0, 0, 0, -2, 0]],
+    ['Parabola ruotata', [1, 2, 1, -2, 2, 0]],
+    ['Circonferenza traslata', [1, 0, 1, -2, 4, 1]],
+    ['Rette incidenti', [1, 0, -1, 0, 0, 0]],
+    ['Rette parallele', [1, 0, 0, 0, 0, -1]],
+    ['Ellisse immaginaria', [1, 0, 1, 0, 0, 1]],
+  ];
+  presets.forEach(([n, k]) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { setK(k); t = 0; $('t').value = 0; update(); animate(); };
+    $('presets').appendChild(b);
+  });
+  inp.forEach((el, i) => el.addEventListener('input', () => {
+    const x = parseFloat(el.value.replace(',', '.'));
+    if (!isNaN(x)) { K[i] = x; t = 0; $('t').value = 0; update(); }
+  }));
+  function setK(k) { K = k.slice(); inp.forEach((el, i) => el.value = K[i]); }
+  const cv = $('cv');
+
+  function draw() {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const S = analizza(K);
+    const R = S.nulla ? 4 : Math.min(12, Math.max(4, 1.3 * (Math.hypot(...S.v0) * (1 - t) + 3)));
+    const V = view(w, h, R);
+    axes(ctx, V, R, w, h);
+    if (S.nulla) { cv._S = S; return; }
+    // rotazione che porta gli assi sugli assi cartesiani (det +1)
+    let [p1, p2] = S.P;
+    if (p1[0] * p2[1] - p1[1] * p2[0] < 0) p2 = [-p2[0], -p2[1]];
+    const th = Math.atan2(p1[1], p1[0]), c = Math.cos(t * th), s = Math.sin(t * th);
+    const f = (Y1, Y2) => q(S.C, c * Y1 - s * Y2 + t * S.v0[0], s * Y1 + c * Y2 + t * S.v0[1]);
+    const rot = v => [c * v[0] + s * v[1], -s * v[0] + c * v[1]];
+    const cen = rot([(1 - t) * S.v0[0], (1 - t) * S.v0[1]]);
+    retta(ctx, V, cen, rot(p1), css('--e1'));
+    retta(ctx, V, cen, rot(p2), css('--e2'));
+    implicita(ctx, V, R, f, css('--verde'), 3.2);
+    punto(ctx, V, cen, css('--viola'));
+    label(ctx, V, ...cen, S.centro ? (S.quanti === 'retta' ? 'un centro' : 'centro') : 'vertice', css('--viola'), 10, -10, 15);
+    cv._S = S;
+  }
+
+  function facts() {
+    const S = analizza(K);
+    const parts = [['x²', K[0]], ['xy', K[1]], ['y²', K[2]], ['x', K[3]], ['y', K[4]], ['', K[5]]];
+    $('eq').textContent = equazione(parts.map(([v, k]) => [k, v]));
+    if (S.nulla) {
+      $('facts').innerHTML = ''; $('pills').innerHTML = '';
+      $('explain').textContent = 'Senza termini di grado 2 l’equazione è una retta, non una conica.';
+      return;
+    }
+    const C = S.C;
+    let rows = `<dt>A, b, c</dt><dd>${mx(C.A[0], C.A[1], C.A[2], C.A[3])} ${vec(...C.b)}, ${fmt(C.c)}</dd>
+      <dt>det A'</dt><dd>${fmt(S.detAp)}</dd>
+      <dt>autovalori</dt><dd><span style="color:var(--e1)">${bello(S.E.l1)}</span>, <span style="color:var(--e2)">${bello(S.E.l2)}</span></dd>`;
+    if (S.centro) rows += `<dt>${S.quanti === 'retta' ? 'centri' : 'centro'}</dt><dd>${S.quanti === 'retta' ? 'una retta; scelgo ' : ''}${vec(...S.v0)}</dd>
+      <dt>c' = bᵀv₀ + c</dt><dd>${fmt(S.cp)}</dd>`;
+    else rows += `<dt>centro</dt><dd>nessuno (A x = −b impossibile)</dd><dt>‖b'‖</dt><dd>${bello(S.bp)}</dd><dt>vertice</dt><dd>${vec(...S.v0)}</dd>`;
+    rows += `<dt>forma metrica</dt><dd>${formaMetrica(S)}</dd><dt>forma affine</dt><dd>${formaAffine(S)}</dd>`;
+    $('facts').innerHTML = rows;
+    const pill = (ok, s) => `<span class="pill ${ok ? 'si' : 'no'}">${s}</span>`;
+    const deg = Math.abs(S.detAp) < 1e-9;
+    $('pills').innerHTML = pill(!deg, deg ? 'degenere' : 'non degenere') + pill(S.centro, S.centro ? 'a centro' : 'senza centro') +
+      pill(!/vuota|\(D\)/.test(S.tipo), S.tipo);
+    let e;
+    if (!S.centro) e = `A ha rango 1 e b non sta in Col(A): niente centro. La parte lineare non sparisce del tutto: resta 2‖b'‖ z₂ lungo l’asse. È una parabola.`;
+    else if (S.tipo.includes('vuota')) e = `Autovalori e c' hanno lo stesso segno: la somma di quadrati positivi non può fare zero. Nessun punto reale.`;
+    else if (deg) e = `det A' = 0: la conica si spezza in rette (o in un punto).`;
+    else if (S.tipo === 'iperbole') e = `Autovalori di segno opposto: due rami. Nella forma canonica un quadrato ha segno diverso dall’altro.`;
+    else e = `Autovalori dello stesso segno, opposto a c': una curva chiusa. Semiassi √(|c'|/λ): ${bello(Math.sqrt(Math.abs(S.cp / S.lam[0])))} e ${bello(Math.sqrt(Math.abs(S.cp / S.lam[1])))}.`;
+    $('explain').textContent = e;
+  }
+  function update() { $('tlab').textContent = 't = ' + fmt(t); draw(); facts(); }
+  function animate() {
+    if (reduce) { t = 1; $('t').value = 1; update(); return; }
+    const t0 = performance.now(), D = 2200;
+    const step = now => {
+      const u = Math.min(1, (now - t0) / D);
+      t = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      $('t').value = t; $('tlab').textContent = 't = ' + fmt(t); draw();
+      if (u < 1) requestAnimationFrame(step);
+    };
+    t = 0; requestAnimationFrame(step);
+  }
+  $('play').onclick = animate;
+  $('t').addEventListener('input', e => { t = +e.target.value; $('tlab').textContent = 't = ' + fmt(t); draw(); });
+
+  // ---------- galleria 3D ----------
+  const cv3 = $('cv3');
+  let yaw = -0.9, pitch = 0.35, tipo3 = 0, trascina = null;
+  const ch = Math.cosh, sh = Math.sinh, co = Math.cos, si = Math.sin;
+  const tipi = [   // nome, equazione affine, parametrizzazione (u, v) -> [x, y, z], intervalli u e v
+    ['Ellissoide', 'w₁² + w₂² + w₃² − 1 = 0', (u, v) => [1.4 * co(u) * si(v), 1.0 * si(u) * si(v), 0.8 * co(v)], [0, 2 * Math.PI], [0, Math.PI], 'Tutti i quadrati con lo stesso segno, opposto alla costante. Le sezioni sono ellissi.'],
+    ['Iperboloide a una falda', 'w₁² + w₂² − w₃² − 1 = 0', (u, v) => [ch(v) * co(u), ch(v) * si(u), 1.1 * sh(v)], [0, 2 * Math.PI], [-1.3, 1.3], 'Un solo quadrato con il segno della costante portata a destra: x² + y² = 1 + z². Un pezzo solo, a clessidra.'],
+    ['Iperboloide a due falde', 'w₁² + w₂² − w₃² + 1 = 0', (u, v) => [sh(Math.abs(v)) * co(u), sh(Math.abs(v)) * si(u), Math.sign(v || 1) * ch(v)], [0, 2 * Math.PI], [-1.5, 1.5], 'z² = 1 + x² + y²: |z| ≥ 1, quindi due pezzi separati.'],
+    ['Cono (D)', 'w₁² + w₂² − w₃² = 0', (u, v) => [v * co(u), v * si(u), v], [0, 2 * Math.PI], [-1.5, 1.5], 'Costante nulla: degenere. Le rette per l’origine sulla superficie la generano tutta.'],
+    ['Paraboloide ellittico', 'w₁² + w₂² + 2w₃ = 0', (u, v) => [v * co(u), v * si(u), -v * v / 2], [0, 2 * Math.PI], [0, 1.8], 'Senza centro, quadrati concordi: una «coppa». Le sezioni orizzontali sono ellissi.'],
+    ['Paraboloide iperbolico', 'w₁² − w₂² + 2w₃ = 0', (u, v) => [u, v, (v * v - u * u) / 2], [-1.6, 1.6], [-1.6, 1.6], 'Senza centro, quadrati discordi: la «sella».'],
+    ['Cilindro ellittico (D)', 'w₁² + w₂² − 1 = 0', (u, v) => [1.2 * co(u), 0.8 * si(u), v], [0, 2 * Math.PI], [-1.5, 1.5], 'Una variabile manca: la sezione (un’ellisse) si ripete lungo z.'],
+    ['Cilindro iperbolico (D)', 'w₁² − w₂² − 1 = 0', (u, v) => [Math.sign(u || 1) * ch(u) * 0.8, sh(u) * 0.8, v], [-1.3, 1.3], [-1.5, 1.5], 'La sezione è un’iperbole che si ripete lungo z.'],
+    ['Cilindro parabolico (D)', 'w₁² + 2w₂ = 0', (u, v) => [u, -u * u / 2, v], [-1.8, 1.8], [-1.5, 1.5], 'La sezione è una parabola che si ripete lungo z.'],
+  ];
+  tipi.forEach(([n], i) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { tipo3 = i; disegna3(); };
+    $('tipi3').appendChild(b);
+  });
+  function disegna3() {
+    const { ctx, w, h } = prep(cv3);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const [nomeT, eq, f, [u0, u1], [v0, v1], spiega] = tipi[tipo3];
+    $('eq3').textContent = eq; $('spiega3').textContent = nomeT + '. ' + spiega;
+    [...$('tipi3').children].forEach((b, i) => b.classList.toggle('primary', i === tipo3));
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), s = Math.min(w, h) / 5.2;
+    const proj = ([x, y, z]) => { const X = cy * x - sy * y, Y = sy * x + cy * y; return [w / 2 + X * s, h / 2 - (z * cp - Y * sp) * s]; };
+    // assi
+    ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .5; ctx.lineWidth = 1;
+    for (const d of [[2, 0, 0], [0, 2, 0], [0, 0, 2]]) {
+      const [a, b] = [proj(d.map(x => -x)), proj(d)];
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle = css('--verde'); ctx.lineWidth = 1.1; ctx.globalAlpha = .85;
+    const N = 26;
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i <= N; i++) {
+      ctx.beginPath();
+      for (let j = 0; j <= 60; j++) {
+        const a = pass ? u0 + (u1 - u0) * i / N : u0 + (u1 - u0) * j / 60;
+        const b = pass ? v0 + (v1 - v0) * j / 60 : v0 + (v1 - v0) * i / N;
+        const [x, y] = proj(f(a, b));
+        j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  cv3.addEventListener('pointerdown', e => { trascina = [e.clientX, e.clientY, yaw, pitch]; cv3.setPointerCapture(e.pointerId); });
+  cv3.addEventListener('pointermove', e => {
+    if (!trascina) return;
+    yaw = trascina[2] + (e.clientX - trascina[0]) * 0.01;
+    pitch = Math.max(-1.4, Math.min(1.4, trascina[3] + (e.clientY - trascina[1]) * 0.01));
+    disegna3();
+  });
+  const fine = () => { trascina = null; };
+  cv3.addEventListener('pointerup', fine); cv3.addEventListener('pointercancel', fine);
+
+  // ---------- esercizio guidato ----------
+  const cv2 = $('cv2');
+  const KE = [3, 2, 3, 2, 6, 1], SE = analizza(KE);
+  const KERR = [3, 2, 3, 4, 12, 1];        // b preso intero: sbagliato
+  const steps = [
+    { t: 'Il problema', tt: 0, h: `<p>Classificare la conica e scriverne la forma canonica metrica e affine.</p><p class="big">3x² + 2xy + 3y² + 2x + 6y + 1 = 0</p>` },
+    { t: 'Procedimento 1: A, b, c', tt: 0, h: `<p>Diagonale: i coefficienti dei quadrati. Fuori diagonale e in <span class="m">b</span>: la <b>metà</b>.</p><p class="big">A = ${mx(3, 1, 1, 3)}, b = (1, 3), c = 1</p>` },
+    { t: 'L’errore tipico', tt: 0, err: true, h: `<p class="err">Prendere <span class="m">b</span> = (2, 6) ✗: è un’altra conica (grigia nel disegno).</p><p>Controllo: ricalcola 2<span class="m">b</span><sup>T</sup><span class="m">x</span> = 2<span class="m">x</span> + 6<span class="m">y</span> e confronta con l’equazione.</p>` },
+    { t: 'Procedimento 2: il centro', tt: 0, cen: true, h: `<p>Risolvo <span class="m">A x</span> = −<span class="m">b</span>: 3<span class="m">x</span> + <span class="m">y</span> = −1, <span class="m">x</span> + 3<span class="m">y</span> = −3.</p><p class="big">v₀ = (0, −1)</p><p>c' = <span class="m">b</span><sup>T</sup><span class="m">v</span>₀ + <span class="m">c</span> = −3 + 1 = −2.</p>` },
+    { t: 'Procedimento 3: autovalori e rotazione', tt: 1, h: `<p><span class="m">p</span>(<span class="m">t</span>) = <span class="m">t</span>² − 6<span class="m">t</span> + 8 = (<span class="m">t</span> − 2)(<span class="m">t</span> − 4). Traslo nel centro e ruoto sugli autovettori.</p><p class="big">metrica: 2z₁² + 4z₂² − 2 = 0</p>` },
+    { t: 'Risultato', tt: 1, h: `<p class="big">affine: w₁² + w₂² − 1 = 0 → ellisse</p><p>Controllo: <span class="m">A v</span>₀ + <span class="m">b</span> = (−1, −3) + (1, 3) = 0, e c' = <span class="m">q</span>(<span class="m">v</span>₀) = 3 − 6 + 1 = −2.</p>` },
+  ];
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cv2);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const R = 4, V = view(w, h, R);
+    axes(ctx, V, R, w, h);
+    const st = steps[s], tt = st.tt;
+    let [p1, p2] = SE.P;
+    if (p1[0] * p2[1] - p1[1] * p2[0] < 0) p2 = [-p2[0], -p2[1]];
+    const th = Math.atan2(p1[1], p1[0]), c = Math.cos(tt * th), si_ = Math.sin(tt * th);
+    if (st.err) implicita(ctx, V, R, (x, y) => q(daCoeff(KERR), x, y), css('--muted'), 2.2, [6, 5]);
+    implicita(ctx, V, R, (Y1, Y2) => q(SE.C, c * Y1 - si_ * Y2 + tt * SE.v0[0], si_ * Y1 + c * Y2 + tt * SE.v0[1]), css('--verde'), 3.2);
+    if (st.cen || tt) {
+      const rot = v => [c * v[0] + si_ * v[1], -si_ * v[0] + c * v[1]];
+      const cen = rot([(1 - tt) * SE.v0[0], (1 - tt) * SE.v0[1]]);
+      retta(ctx, V, cen, rot(p1), css('--e1')); retta(ctx, V, cen, rot(p2), css('--e2'));
+      punto(ctx, V, cen, css('--viola'));
+      label(ctx, V, ...cen, tt ? 'centro → origine' : 'v₀ = (0, −1)', css('--viola'), 10, 18, 15);
+      if (tt) { label(ctx, V, 1.6, 0, 'λ = 2', css('--e1'), 0, -8, 14); label(ctx, V, 0, 1.4, 'λ = 4', css('--e2'), 8, 0, 14); }
+    }
+    if (st.err) label(ctx, V, -3.8, 3.4, 'b = (2, 6) ✗', css('--muted'), 0, 0, 15);
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  // ---------- avvio ----------
+  const redraw = () => { draw(); drawStep(); disegna3(); };
+  new ResizeObserver(draw).observe(cv);
+  new ResizeObserver(drawStep).observe(cv2);
+  new ResizeObserver(disegna3).observe(cv3);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redraw);
+  update(); renderStep(); disegna3();
+})();
+</script>

@@ -152,6 +152,8 @@ def _raggio(*punti):
 
 def _dim(scena):
     """Dimensione dello spazio in cui si disegna."""
+    if scena["tipo"] in ("quadrica", "geometria"):
+        return scena["n"]
     if scena["tipo"] == "gram_schmidt":
         return len(scena["b"][0])
     if scena["tipo"] in ("colonne", "matrice"):
@@ -722,7 +724,204 @@ def scena_forma(ax, s, u, d3):
     return R, msg + " Gli assi tratteggiati sono gli autovettori."
 
 
-GRIGLIA_PROPRIA = {"forma", "nucleo", "cambio_base", "autovalori", "matrice", "trasforma", "composizione", "determinante", "inversa"}
+def _rotazione2(P):
+    """Angolo della rotazione 2×2 con le colonne di P (se det P < 0 si cambia verso alla seconda colonna)."""
+    Q = P.copy()
+    if np.linalg.det(Q) < 0:
+        Q[:, 1] *= -1
+    return np.arctan2(Q[1, 0], Q[0, 0]), Q
+
+
+def _scala_quadrica(s):
+    lam, cp = s["lam"], s["cp"]
+    if cp not in (None, 0.0) and lam:
+        return max(np.sqrt(abs(cp / l)) for l in lam)
+    return 2.0
+
+
+def _conica(ax, s, u):
+    A, b, c, v0, P = s["A"], s["b"], s["c"], s["v0"], s["P"]
+    th, Q = _rotazione2(P)
+    t = fase(u, 0.35, 0.95)                      # 0: posizione originale, 1: forma canonica
+    sc = _scala_quadrica(s)
+    R = max(3.0, 1.3 * (np.max(np.abs(v0)) + 2 * sc)) if t < 0.5 else max(3.0, 2.2 * sc)
+    piano(ax, R)
+    g = np.linspace(-R, R, 400)
+    Y1, Y2 = np.meshgrid(g, g)
+    # punto Y del disegno = Q_t^T (x − t·v0)  =>  x = Q_t Y + t·v0, con Q_t rotazione di t·θ
+    ct, st = np.cos(t * th), np.sin(t * th)
+    X1 = ct * Y1 - st * Y2 + t * v0[0]
+    X2 = st * Y1 + ct * Y2 + t * v0[1]
+    Z = A[0, 0] * X1 ** 2 + 2 * A[0, 1] * X1 * X2 + A[1, 1] * X2 ** 2 + 2 * b[0] * X1 + 2 * b[1] * X2 + c
+    if Z.min() <= 0 <= Z.max():
+        ax.contour(Y1, Y2, Z, levels=[0], colors=[VERDE], linewidths=3, zorder=4)
+    # centro (o vertice) e assi principali, trasformati allo stesso modo
+    Rt = np.array([[ct, st], [-st, ct]])
+    centro = Rt @ (v0 - t * v0)
+    for k in range(2):
+        d = Rt @ Q[:, k]
+        ax.plot([centro[0] - 3 * R * d[0], centro[0] + 3 * R * d[0]],
+                [centro[1] - 3 * R * d[1], centro[1] + 3 * R * d[1]], color=COLONNE[k], ls="--", lw=1.4, alpha=0.8)
+    ax.plot(*centro, "o", color=VIOLA, ms=8, zorder=7)
+    etichetta(ax, centro, "centro" if s["cp"] is not None else "vertice", VIOLA, dx=0.1, dy=0.1, size=11)
+    if t < 0.05:
+        msg = f"{s['nome'].capitalize()}: assi tratteggiati = autovettori di A."
+    elif t < 0.95:
+        msg = "Traslo il centro (o il vertice) nell'origine e ruoto gli assi su quelli cartesiani."
+    else:
+        msg = f"Forma canonica metrica: la stessa {s['nome']}, con gli assi allineati."
+    return R, msg
+
+
+def _superfici_canoniche(s, R):
+    """Pezzi di superficie nelle coordinate canoniche z (colonne di P), come liste (Z1, Z2, Z3)."""
+    lam, cp, lin, nome = s["lam"], s["cp"], s["lin"], s["nome"]
+    p = len(lam)
+    tt = np.linspace(0, 2 * np.pi, 48)
+    out = []
+    if cp is None:                                   # senza centro: z_{p+1} = −Σ λ z² / (2‖b'‖)
+        g = np.linspace(-R, R, 40)
+        if p == 2:
+            Z1, Z2 = np.meshgrid(g, g)
+            out.append((Z1, Z2, -(lam[0] * Z1 ** 2 + lam[1] * Z2 ** 2) / lin))
+        else:
+            Z1, Z3 = np.meshgrid(g, g)
+            out.append((Z1, -(lam[0] * Z1 ** 2) / lin, Z3))
+        return out
+    if "vuot" in nome or "punto" in nome or "retta doppia" in nome:
+        return out
+    sg = [np.sign(l) * np.sign(-cp) if cp != 0 else np.sign(l) for l in lam]
+    a = [np.sqrt(abs(cp / l)) if cp != 0 else 1 / np.sqrt(abs(l)) for l in lam]
+    if p == 3:
+        vv = np.linspace(-1.6, 1.6, 30)
+        if cp == 0:                                  # cono: asse sull'indice con segno diverso
+            k = [i for i in range(3) if sg[i] == (-1 if sum(sg) > 0 else 1)][0]
+            i, j = [m for m in range(3) if m != k]
+            S, Tt = np.meshgrid(np.linspace(-R, R, 30), tt)
+            Z = [None] * 3
+            Z[i], Z[j], Z[k] = a[i] * S * np.cos(Tt), a[j] * S * np.sin(Tt), a[k] * S
+            out.append(tuple(Z))
+        elif all(x > 0 for x in sg):                 # ellissoide
+            Tt, V = np.meshgrid(tt, np.linspace(0, np.pi, 30))
+            out.append((a[0] * np.cos(Tt) * np.sin(V), a[1] * np.sin(Tt) * np.sin(V), a[2] * np.cos(V)))
+        elif sum(1 for x in sg if x > 0) == 2:       # una falda
+            k = [i for i in range(3) if sg[i] < 0][0]
+            i, j = [m for m in range(3) if m != k]
+            S, Tt = np.meshgrid(vv, tt)
+            Z = [None] * 3
+            Z[i], Z[j], Z[k] = a[i] * np.cosh(S) * np.cos(Tt), a[j] * np.cosh(S) * np.sin(Tt), a[k] * np.sinh(S)
+            out.append(tuple(Z))
+        else:                                        # due falde
+            k = [i for i in range(3) if sg[i] > 0][0]
+            i, j = [m for m in range(3) if m != k]
+            S, Tt = np.meshgrid(np.linspace(0, 1.6, 20), tt)
+            for verso in (1, -1):
+                Z = [None] * 3
+                Z[i], Z[j], Z[k] = a[i] * np.sinh(S) * np.cos(Tt), a[j] * np.sinh(S) * np.sin(Tt), verso * a[k] * np.cosh(S)
+                out.append(tuple(Z))
+    elif p == 2:                                     # cilindri e piani incidenti (z3 libera)
+        S = np.linspace(-R, R, 20)
+        if cp == 0:
+            g = np.linspace(-R, R, 20)
+            Z2, Z3 = np.meshgrid(g, g)
+            k = np.sqrt(abs(lam[1] / lam[0]))
+            out += [(k * Z2, Z2, Z3), (-k * Z2, Z2, Z3)]
+        elif all(x > 0 for x in sg):
+            Tt, Z3 = np.meshgrid(tt, S)
+            out.append((a[0] * np.cos(Tt), a[1] * np.sin(Tt), Z3))
+        else:
+            i = 0 if sg[0] > 0 else 1
+            j = 1 - i
+            W, Z3 = np.meshgrid(np.linspace(-1.6, 1.6, 30), S)
+            for verso in (1, -1):
+                Z = [None, None, Z3]
+                Z[i], Z[j] = verso * a[i] * np.cosh(W), a[j] * np.sinh(W)
+                out.append(tuple(Z))
+    elif p == 1 and cp != 0 and sg[0] > 0:           # piani paralleli z1 = ±a
+        g = np.linspace(-R, R, 10)
+        Z2, Z3 = np.meshgrid(g, g)
+        out += [(a[0] + 0 * Z2, Z2, Z3), (-a[0] + 0 * Z2, Z2, Z3)]
+    return out
+
+
+def scena_quadrica(ax, s, u, d3):
+    if not d3:
+        return _conica(ax, s, u)
+    v0, P = s["v0"], s["P"]
+    sc = _scala_quadrica(s)
+    R = 1.6 * sc + 1
+    a = fase(u, 0.05, 0.5)
+    for Z1, Z2, Z3 in _superfici_canoniche(s, R):
+        pts = np.stack([Z1, Z2, Z3], axis=-1) @ P.T + v0
+        ax.plot_surface(pts[..., 0], pts[..., 1], pts[..., 2], color=VERDE, alpha=0.35 * a, shade=True,
+                        linewidth=0.2, edgecolor=VERDE)
+    for k in range(3):
+        d = P[:, k] * 1.3 * R
+        ax.plot(*np.array([v0 - d, v0 + d]).T, color=COLONNE[k], ls="--", lw=1.4, alpha=0.8 * fase(u, 0.4, 0.7))
+    ax.scatter(*v0, color=VIOLA, s=40, depthshade=False)
+    ax.view_init(elev=22, azim=-58 + 70 * ease(u))
+    if "vuot" in s["nome"]:
+        msg = f"{s['nome'].capitalize()}: nessun punto reale."
+    else:
+        msg = f"{s['nome'].capitalize()}. Tratteggiati: gli assi principali (autovettori di A) per il " + (
+            "centro." if s["cp"] is not None else "vertice.")
+    return max(R + np.max(np.abs(v0)), 2.0), msg
+
+
+def scena_geometria(ax, s, u, d3):
+    """Elementi (punti, frecce, segmenti, rette, piani) che compaiono uno dopo l'altro."""
+    el = s["elementi"]
+    pts = []
+    for e in el:
+        for k in ("p", "a", "b"):
+            if k in e:
+                pts.append(np.asarray(e[k], float))
+    R = _raggio(*pts) + 1
+    if not d3:
+        piano(ax, R)
+    N = max(1, len(el))
+    for i, e in enumerate(el):
+        a = fase(u, i / (N + 0.5), (i + 1) / (N + 0.5))
+        if a <= 0:
+            continue
+        col, nome = e.get("col", VERDE), e.get("nome", "")
+        if e["k"] == "punto":
+            p = e["p"]
+            if d3:
+                ax.scatter(*p, color=col, s=45, alpha=a, depthshade=False)
+                etichetta3(ax, p, nome, col, alpha=a)
+            else:
+                ax.plot(*p, "o", color=col, ms=8, alpha=a, zorder=7)
+                etichetta(ax, p, nome, col, dx=0.1, dy=0.1, alpha=a)
+        elif e["k"] == "freccia":
+            _vettori(ax, d3, [(e["a"], e["a"] + a * (e["b"] - e["a"]), col, nome if a > 0.95 else "",
+                               {"tr": e.get("tr", False)})])
+        elif e["k"] == "segmento":
+            A_, B_ = e["a"], e["a"] + a * (e["b"] - e["a"])
+            ax.plot(*np.array([A_, B_]).T, color=col, ls="--", lw=2.2, alpha=a, zorder=5)
+            if a > 0.95 and nome:
+                m = (e["a"] + e["b"]) / 2
+                (etichetta3(ax, m, nome, col) if d3 else etichetta(ax, m, nome, col, dx=0.1, dy=0.1, size=11))
+        elif e["k"] == "retta":
+            p, d = e["p"], e["d"] / np.linalg.norm(e["d"])
+            L_ = 3 * R * a
+            ax.plot(*np.array([p - L_ * d, p + L_ * d]).T, color=col, lw=e.get("lw", 2.4), alpha=0.9, zorder=3)
+            if nome and a > 0.95:
+                q = p + 0.6 * R * d
+                (etichetta3(ax, q, nome, col) if d3 else etichetta(ax, q, nome, col, dx=0.1, dy=0.1))
+        elif e["k"] == "piano" and d3:
+            p, uu, vv = e["p"], e["u"], e["v"]
+            uu = uu / np.linalg.norm(uu)
+            vv = vv - (vv @ uu) * uu
+            vv = vv / np.linalg.norm(vv)
+            g = np.linspace(-1.2 * R, 1.2 * R, 2)
+            S, Tt = np.meshgrid(g, g)
+            X_ = p + S[..., None] * uu + Tt[..., None] * vv
+            ax.plot_surface(X_[..., 0], X_[..., 1], X_[..., 2], color=col, alpha=0.22 * a, shade=False)
+    return R, "Gli elementi compaiono nell'ordine dei passaggi."
+
+
+GRIGLIA_PROPRIA = {"geometria", "quadrica", "forma", "nucleo", "cambio_base", "autovalori", "matrice", "trasforma", "composizione", "determinante", "inversa"}
 SCENE = {k[len("scena_"):]: f for k, f in globals().items() if k.startswith("scena_")}
 
 

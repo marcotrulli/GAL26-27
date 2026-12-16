@@ -1,0 +1,475 @@
+<title>Laboratorio sistemi e Gauss</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: come applicazioni_lineari.html. Piano a sinistra, pannello "cosa sta succedendo" a destra,
+   sotto i tre riquadri e l'esercizio guidato. Palette della Guida ragionata di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93; --grigio: #8a94a3;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8; --e3: #2f855a;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff; --e3: #6fd39a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff; --e3: #6fd39a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* matrice 2x2 in linea, con parentesi tonde */
+.mx { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: .1em .55em; margin: 0 .15em;
+  vertical-align: middle; position: relative; font-family: var(--f-mono); font-size: .92em; line-height: 1.25; text-align: center; }
+.mx.c1 { grid-template-columns: auto; }
+.mx::before, .mx::after { content: ""; position: absolute; top: 0; bottom: 0; width: .4em; border: 1.5px solid currentColor; }
+.mx::before { left: 0; border-right: none; border-radius: .5em 0 0 .5em; }
+.mx::after { right: 0; border-left: none; border-radius: 0 .5em .5em 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; flex-wrap: wrap; }
+.scrub input { flex: 1; min-width: 120px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 28ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; align-items: center; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .l1 { color: var(--e1); font-weight: 600; }
+.facts .l2 { color: var(--e2); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+.vstat { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 11em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+.steptext .err { color: var(--muted); }
+details { font-size: 14.5px; }
+details > div { margin-top: 8px; display: grid; gap: 6px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+<style>
+.eqs { display: grid; gap: 8px; }
+.eqrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--f-display); font-size: 18px; }
+.eqrow input { width: 58px; font: 600 15px var(--f-mono); text-align: center; padding: 4px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.eqrow .tag { font: 600 12px var(--f-body); padding: 2px 7px; border-radius: 99px; color: var(--paper); }
+.aug { display: inline-grid; gap: 2px 12px; padding: 4px 12px; position: relative; font-family: var(--f-mono); font-size: 15px; text-align: center; vertical-align: middle; }
+.aug::before, .aug::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px; border: 1.5px solid currentColor; }
+.aug::before { left: 0; border-right: none; border-radius: 8px 0 0 8px; }
+.aug::after { right: 0; border-left: none; border-radius: 0 8px 8px 0; }
+.aug .b { border-left: 1.5px solid currentColor; padding-left: 10px; }
+.storia { font-family: var(--f-mono); font-size: 13px; color: var(--ocra); display: grid; gap: 2px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §04 della guida • cap. 1.2 delle note</div>
+    <h1>Sistemi lineari e Gauss, visti sul piano</h1>
+    <p class="lead">Ogni equazione <span class="m">ax</span> + <span class="m">by</span> = <span class="m">c</span> è una retta; il sistema chiede i punti comuni. Le mosse di Gauss cambiano le equazioni, quindi le rette ruotano, ma i punti comuni restano gli stessi. Premi «Passo di Gauss» e guarda.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano con le rette del sistema"></canvas>
+      <div class="scrub">
+        <button id="passo" class="primary">▶ Passo di Gauss</button>
+        <button id="scambia">R₁ ↔ R₂</button>
+        <button id="reset">↺ Da capo</button>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--e1)">R₁</span>
+        <span style="--c: var(--e2)">R₂</span>
+        <span style="--c: var(--e3)">R₃</span>
+        <span style="--c: var(--viola)">soluzione</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>Il sistema</h3>
+        <div class="eqs" id="eqs"></div>
+        <label class="check"><input type="checkbox" id="terza"> Terza equazione</label>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Cosa sta succedendo</h3>
+        <div id="matrice"></div>
+        <div class="storia" id="storia"></div>
+        <dl class="facts" id="facts"></dl>
+        <div class="pills" id="pills"></div>
+        <p class="explain" id="explain"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>Una mossa di Gauss sostituisce un’equazione con una combinazione delle equazioni. Chi risolveva tutte le vecchie equazioni risolve anche la nuova, e viceversa: per questo la retta ruota intorno al punto comune senza staccarsene.</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Con «Impossibile» Gauss produce la riga 0 = 1: le rette sono parallele e distinte. Con «Infinite» la seconda retta sparisce (riga 0 = 0): restano infiniti punti comuni, uno per ogni valore del parametro.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p>Il rango si legge dalla forma a scala: è il numero di pivot. Con un parametro, prima di dividere per un’espressione come λ − 2 separa i casi in cui vale zero.</p>
+    </div></div>
+  </section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • sistema con parametro del §04</div>
+    <h2>Discutere x + y = 1, 2x + λy = 2 al variare di λ</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav">
+          <button id="prev">← Indietro</button>
+          <button id="next" class="primary">Avanti →</button>
+          <div class="dots" id="dots"></div>
+        </div>
+        <details>
+          <summary>Prova tu: risolvi x + y + z = 4, 2x + 3y + z = 7, x + 2y + 3z = 9</summary>
+          <div>
+            <p><span class="m">R</span>₂ ← <span class="m">R</span>₂ − 2<span class="m">R</span>₁ e <span class="m">R</span>₃ ← <span class="m">R</span>₃ − <span class="m">R</span>₁ danno le righe (0, 1, −1 | −1) e (0, 1, 2 | 5).</p>
+            <p><span class="m">R</span>₃ ← <span class="m">R</span>₃ − <span class="m">R</span>₂ dà (0, 0, 3 | 6): forma a scala, tre pivot.</p>
+            <p>Dal basso: <span class="m">z</span> = 2, <span class="m">y</span> = −1 + 2 = 1, <span class="m">x</span> = 4 − 1 − 2 = 1. Soluzione unica <b>(1, 1, 2)</b>, perché rg(<span class="m">A</span>) = rg(<span class="m">A</span>|<span class="m">b</span>) = 3 = <span class="m">n</span>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §04 della Guida ragionata di GAL (note del corso, cap. 1.2). Video collegato: sistemi_gauss.mp4. Sistemi più grandi, con tutti i passaggi, nell’app di studio (app_studio/). Pagina di studio personale.  <a href="../index.html">← Tutte le animazioni</a></footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EPS = 1e-9;
+
+  // ---------- numeri: frazioni piccole quando possibile ----------
+  function frazione(x) {
+    if (Math.abs(x) < 1e-9) return '0';
+    for (let d = 1; d <= 12; d++) {
+      const n = x * d;
+      if (Math.abs(n - Math.round(n)) < 1e-7) {
+        const s = (x < 0 ? '−' : '') + Math.abs(Math.round(n));
+        return d === 1 ? s : s + '/' + d;
+      }
+    }
+    return (Math.round(x * 100) / 100).toString().replace('-', '−').replace('.', ',');
+  }
+  const aug = righe => `<span class="aug" style="grid-template-columns: repeat(${righe[0].length}, auto)">` +
+    righe.map(r => r.map((x, j) => `<span${j === r.length - 1 ? ' class="b"' : ''}>${frazione(x)}</span>`).join('')).join('') + '</span>';
+  function testoEq(r) {
+    const [a, b, c] = r;
+    let s = '';
+    for (const [k, v] of [[a, 'x'], [b, 'y']]) {
+      if (Math.abs(k) < EPS) continue;
+      const m = Math.abs(k), coeff = Math.abs(m - 1) < EPS ? '' : frazione(m);
+      s += s ? (k < 0 ? ' − ' : ' + ') + coeff + v : (k < 0 ? '−' : '') + coeff + v;
+    }
+    return (s || '0') + ' = ' + frazione(c);
+  }
+
+  // ---------- canvas ----------
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, R) { const s = Math.min(w, h) / (2 * R); return { s, P: (x, y) => [w / 2 + x * s, h / 2 - y * s] }; }
+  function axes(ctx, V, R, w, h) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    for (let k = -Math.ceil(R) - 1; k <= Math.ceil(R) + 1; k++) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    let [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+  function rettaEq(ctx, V, [a, b, c], color, width = 3, dash = null) {
+    const n = Math.hypot(a, b); if (n < EPS) return;
+    const p = [a * c / (n * n), b * c / (n * n)], d = [-b / n, a / n], L = 100;
+    const [x1, y1] = V.P(p[0] - L * d[0], p[1] - L * d[1]), [x2, y2] = V.P(p[0] + L * d[0], p[1] + L * d[1]);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function punto(ctx, V, p, color, r = 7) {
+    const [x, y] = V.P(...p);
+    ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = css('--paper'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15) {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+
+  // ---------- algebra ----------
+  function rango(righe, colonne) {
+    const M = righe.map(r => colonne.map(j => r[j]));
+    let rg = 0;
+    for (let c = 0; c < colonne.length && rg < M.length; c++) {
+      let p = -1;
+      for (let i = rg; i < M.length; i++) if (Math.abs(M[i][c]) > 1e-9) { p = i; break; }
+      if (p < 0) continue;
+      [M[rg], M[p]] = [M[p], M[rg]];
+      for (let i = rg + 1; i < M.length; i++) { const k = M[i][c] / M[rg][c]; M[i] = M[i].map((x, j) => x - k * M[rg][j]); }
+      rg++;
+    }
+    return rg;
+  }
+  function analisi(righe) {
+    const rA = rango(righe, [0, 1]), rAb = rango(righe, [0, 1, 2]);
+    let esito, sol = null;
+    if (rA < rAb) esito = 'nessuna';
+    else if (rA === 2) {
+      esito = 'unica';
+      // risolvo con due righe indipendenti
+      for (let i = 0; i < righe.length; i++) for (let j = i + 1; j < righe.length; j++) {
+        const [a, b, c] = righe[i], [d, e, f] = righe[j], det = a * e - b * d;
+        if (!sol && Math.abs(det) > 1e-9) sol = [(c * e - b * f) / det, (a * f - c * d) / det];
+      }
+    } else esito = 'infinite';
+    return { rA, rAb, esito, sol };
+  }
+  // prossima mossa del MEG (una riga alla volta), oppure null se è già a scala
+  function prossimaMossa(righe) {
+    let r = 0;
+    for (let c = 0; c < 2 && r < righe.length; c++) {
+      let p = -1;
+      for (let i = r; i < righe.length; i++) if (Math.abs(righe[i][c]) > 1e-9) { p = i; break; }
+      if (p < 0) continue;
+      if (p !== r) return { tipo: 'scambia', i: r, j: p };
+      for (let i = r + 1; i < righe.length; i++) {
+        if (Math.abs(righe[i][c]) > 1e-9) return { tipo: 'somma', i, j: r, k: -righe[i][c] / righe[r][c] };
+      }
+      r++;
+    }
+    return null;
+  }
+  function descrivi(m) {
+    if (m.tipo === 'scambia') return `R${m.i + 1} ↔ R${m.j + 1}`;
+    const k = m.k, mod = Math.abs(k);
+    return `R${m.i + 1} ← R${m.i + 1} ${k < 0 ? '−' : '+'} ${Math.abs(mod - 1) < EPS ? '' : frazione(mod)}R${m.j + 1}`;
+  }
+
+  // ---------- laboratorio ----------
+  let righe = [], iniziali = [], storia = [], anim = null;
+  const presets = [
+    ['Esempio del video', [[1, 1, 3], [2, -1, 0]]],
+    ['Impossibile (§04)', [[1, 1, 2], [2, 2, 5]]],
+    ['Infinite (§04)', [[1, 1, 2], [2, 2, 4]]],
+    ['Tre rette, un punto', [[1, 1, 3], [2, -1, 0], [1, -1, -1]]],
+    ['Tre rette, nessun punto', [[1, 1, 3], [2, -1, 0], [1, 0, 2]]],
+    ['Pivot nullo: scambio', [[0, 1, 2], [1, 1, 3]]],
+  ];
+  presets.forEach(([n, r]) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => carica(r);
+    $('presets').appendChild(b);
+  });
+  function carica(r) {
+    iniziali = r.map(x => x.slice()); righe = r.map(x => x.slice()); storia = [];
+    $('terza').checked = r.length === 3; costruisciInput(); update();
+  }
+  function costruisciInput() {
+    const box = $('eqs'); box.innerHTML = '';
+    const colori = ['--e1', '--e2', '--e3'];
+    iniziali.forEach((r, i) => {
+      const riga = document.createElement('div'); riga.className = 'eqrow';
+      riga.innerHTML = `<span class="tag" style="background: var(${colori[i]})">R${i + 1}</span>` +
+        `<input aria-label="coefficiente di x" value="${r[0]}"> x + <input aria-label="coefficiente di y" value="${r[1]}"> y = <input aria-label="termine noto" value="${r[2]}">`;
+      [...riga.querySelectorAll('input')].forEach((inp, j) => inp.addEventListener('input', () => {
+        const x = parseFloat(inp.value.replace(',', '.'));
+        if (!isNaN(x)) { iniziali[i][j] = x; righe = iniziali.map(z => z.slice()); storia = []; update(); }
+      }));
+      box.appendChild(riga);
+    });
+  }
+  $('terza').addEventListener('change', e => {
+    if (e.target.checked && iniziali.length === 2) iniziali.push([1, -1, -1]);
+    if (!e.target.checked && iniziali.length === 3) iniziali.pop();
+    righe = iniziali.map(z => z.slice()); storia = []; costruisciInput(); update();
+  });
+
+  const cv = $('cv');
+  function draw(mostra = righe) {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const R = 5, V = view(w, h, R);
+    axes(ctx, V, R, w, h);
+    const colori = [css('--e1'), css('--e2'), css('--e3')];
+    // la retta di partenza, tenue, se è cambiata
+    iniziali.forEach((r, i) => { if (r.some((x, j) => Math.abs(x - righe[i][j]) > 1e-9)) rettaEq(ctx, V, r, colori[i], 1.5, [4, 5]); });
+    mostra.forEach((r, i) => rettaEq(ctx, V, r, colori[i], 3.2));
+    const A = analisi(righe);
+    if (A.sol) { punto(ctx, V, A.sol, css('--viola')); label(ctx, V, ...A.sol, `(${frazione(A.sol[0])}, ${frazione(A.sol[1])})`, css('--viola'), 10, -10); }
+    // righe del tipo 0 = c: messaggio
+    righe.forEach((r, i) => {
+      if (Math.abs(r[0]) < EPS && Math.abs(r[1]) < EPS) label(ctx, V, -4.8, 4.4 - 0.6 * i, `R${i + 1}: 0 = ${frazione(r[2])}${Math.abs(r[2]) > EPS ? ' ✗' : ''}`, Math.abs(r[2]) > EPS ? css('--rosso') : css('--verde'), 0, 0, 16);
+    });
+  }
+  function facts() {
+    const A = analisi(righe);
+    $('matrice').innerHTML = '(A | b) = ' + aug(righe);
+    $('storia').innerHTML = storia.length ? storia.map(s => `<span>${s}</span>`).join('') : '';
+    $('facts').innerHTML = righe.map((r, i) => `<dt>R${i + 1}</dt><dd>${testoEq(r)}</dd>`).join('') +
+      `<dt>rg(A), rg(A|b)</dt><dd>${A.rA}, ${A.rAb}</dd>`;
+    const pill = (ok, s) => `<span class="pill ${ok ? 'si' : 'no'}">${s}</span>`;
+    const scala = prossimaMossa(righe) === null;
+    $('pills').innerHTML = pill(A.esito !== 'nessuna', A.esito === 'nessuna' ? 'impossibile' : A.esito === 'unica' ? 'una soluzione' : 'infinite soluzioni') +
+      pill(scala, scala ? 'a scala' : 'non ancora a scala');
+    let e;
+    if (A.esito === 'nessuna') e = `rg(A) = ${A.rA} < rg(A|b) = ${A.rAb}: per Rouché-Capelli il sistema è impossibile. Nella forma a scala compare una riga 0 = c con c ≠ 0.`;
+    else if (A.esito === 'unica') e = `rg(A) = rg(A|b) = 2 = numero di incognite: una sola soluzione, (${frazione(A.sol[0])}, ${frazione(A.sol[1])}).`;
+    else e = `rg(A) = rg(A|b) = ${A.rA} < 2: infinite soluzioni con ${2 - A.rA} parametr${2 - A.rA === 1 ? 'o' : 'i'} liber${2 - A.rA === 1 ? 'o' : 'i'}.`;
+    if (!scala) e += ' Premi «Passo di Gauss» per la prossima mossa: ' + descrivi(prossimaMossa(righe)) + '.';
+    $('explain').textContent = e;
+    $('passo').disabled = scala;
+  }
+  function update() { draw(); facts(); }
+  function applica(m) {
+    const prima = righe.map(r => r.slice());
+    if (m.tipo === 'scambia') [righe[m.i], righe[m.j]] = [righe[m.j], righe[m.i]];
+    else righe[m.i] = righe[m.i].map((x, j) => x + m.k * righe[m.j][j]);
+    storia.push(descrivi(m));
+    if (m.tipo === 'scambia') { iniziali = iniziali.slice(); [iniziali[m.i], iniziali[m.j]] = [iniziali[m.j], iniziali[m.i]]; costruisciInput(); }
+    if (reduce || m.tipo === 'scambia') { update(); return; }
+    // animazione: la riga cambiata passa dai vecchi ai nuovi coefficienti
+    const t0 = performance.now(), D = 1300, dopo = righe.map(r => r.slice());
+    cancelAnimationFrame(anim);
+    const step = now => {
+      const u = Math.min(1, (now - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      draw(dopo.map((r, i) => r.map((x, j) => prima[i][j] + e * (x - prima[i][j]))));
+      if (u < 1) anim = requestAnimationFrame(step); else update();
+    };
+    facts(); anim = requestAnimationFrame(step);
+  }
+  $('passo').onclick = () => { const m = prossimaMossa(righe); if (m) applica(m); };
+  $('scambia').onclick = () => applica({ tipo: 'scambia', i: 0, j: 1 });
+  $('reset').onclick = () => { righe = iniziali.map(r => r.slice()); storia = []; update(); };
+
+  // ---------- esercizio guidato ----------
+  const cv2 = $('cv2');
+  const steps = [
+    { t: 'Il problema', l: 5, h: `<p>Per quali λ ∈ ℝ il sistema <span class="m">x</span> + <span class="m">y</span> = 1, 2<span class="m">x</span> + λ<span class="m">y</span> = 2 ha una, nessuna o infinite soluzioni?</p><p>Nel disegno λ = 5: due rette che si incontrano.</p>` },
+    { t: 'Procedimento 1: Gauss', l: 5, h: '' },
+    { t: 'L’errore tipico', l: 5, err: true, h: `<p class="err">«Divido per λ − 2: <span class="m">y</span> = 0, <span class="m">x</span> = 1, quindi sempre una soluzione.» ✗</p><p>Si può dividere solo se λ − 2 ≠ 0. Il caso λ = 2 va guardato a parte.</p>` },
+    { t: 'Procedimento 2a: λ ≠ 2', l: 4, h: `<p>Il secondo pivot λ − 2 è diverso da zero: rg(<span class="m">A</span>) = rg(<span class="m">A</span>|<span class="m">b</span>) = 2.</p><p class="big">soluzione unica (1, 0)</p><p>Nota: (1, 0) risolve il sistema per ogni λ; la seconda retta ruota intorno a quel punto.</p>` },
+    { t: 'Procedimento 2b: λ = 2', l: 2, h: `<p>La seconda riga diventa (0, 0 | 0): rg(<span class="m">A</span>) = rg(<span class="m">A</span>|<span class="m">b</span>) = 1 &lt; 2.</p><p class="big">infinite soluzioni: (1 − t, t)</p><p>Le due rette coincidono.</p>` },
+    { t: 'Risposta', l: 2, h: `<p class="big">λ ≠ 2: una soluzione; λ = 2: infinite</p><p>Non c’è nessun valore di λ per cui il sistema è impossibile: (1, 0) è sempre soluzione.</p>` },
+  ];
+  // la matrice con λ − 2 non passa da frazione(): la costruisco a mano
+  steps[1].h = `<p><span class="m">R</span>₂ ← <span class="m">R</span>₂ − 2<span class="m">R</span>₁:</p><p class="big"><span class="aug" style="grid-template-columns: repeat(3, auto)"><span>1</span><span>1</span><span class="b">1</span><span>0</span><span>λ − 2</span><span class="b">0</span></span></p><p>Il secondo pivot dipende da λ.</p>`;
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cv2);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const R = 4, V = view(w, h, R);
+    axes(ctx, V, R, w, h);
+    const l = steps[s].l;
+    rettaEq(ctx, V, [1, 1, 1], css('--e1'), l === 2 ? 5 : 3.2);
+    rettaEq(ctx, V, [2, l, 2], css('--e2'), 3.2, l === 2 ? [8, 6] : null);
+    if (l !== 2) { punto(ctx, V, [1, 0], css('--viola')); label(ctx, V, 1, 0, '(1, 0)', css('--viola'), 10, 18); }
+    label(ctx, V, -3.8, 3.4, `λ = ${l}`, css('--ocra'), 0, 0, 18);
+    if (steps[s].err) label(ctx, V, -3.8, -3.4, 'il caso λ = 2 sparisce ✗', css('--muted'), 0, 0, 15);
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  // ---------- avvio ----------
+  const redraw = () => { draw(); drawStep(); };
+  new ResizeObserver(() => draw()).observe(cv);
+  new ResizeObserver(drawStep).observe(cv2);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redraw);
+  carica(presets[0][1]); renderStep();
+})();
+</script>

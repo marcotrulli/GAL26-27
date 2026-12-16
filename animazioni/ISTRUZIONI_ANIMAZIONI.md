@@ -4,18 +4,23 @@ Questo file descrive lo stile delle animazioni di questa cartella.
 Si può passare così com'è a un agente (Claude, ChatGPT, ecc.) insieme alla richiesta.
 Esempio di richiesta:
 
-> Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e i due esempi in `animazioni/`.
-> Crea un video e una pagina interattiva su «autovalori e autovettori» (§16 della guida),
+> Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e gli esempi in `animazioni/16_autovalori/`.
+> Crea un video e una pagina interattiva su «determinante» (§05 della guida),
 > seguendo le stesse regole.
 
-Ogni argomento ha due file:
+Ogni argomento ha una cartella `NN_argomento/`, dove `NN` è il numero della sezione della guida
+(per esempio `16_autovalori/`). Dentro ci sono tre file:
 
 | File | Cosa è | Esempio |
 |---|---|---|
-| `video_<argomento>.py` | Script Python che genera un video `.mp4` di 60–90 secondi | `video_applicazioni_lineari.py` |
-| `<argomento>.html` | Pagina interattiva, un solo file HTML senza build | `applicazioni_lineari.html` |
+| `video_<argomento>.py` | Script Python che genera un video `.mp4` di 60–90 secondi | `16_autovalori/video_autovalori_autovettori.py` |
+| `<argomento>.mp4` | Il video generato dallo script (lanciato dalla stessa cartella) | `16_autovalori/autovalori_autovettori.mp4` |
+| `<argomento>.html` | Pagina interattiva, un solo file HTML senza build | `16_autovalori/autovalori_autovettori.html` |
 
-Prima di scrivere codice, l'agente deve leggere i due esempi: sono il riferimento vero, questo file li riassume.
+Una nuova animazione va aggiunta anche alla tabella di `animazioni/README.md` e a una scheda di `animazioni/index.html`.
+
+Prima di scrivere codice, l'agente deve leggere gli esempi: sono il riferimento vero, questo file li riassume.
+I più completi sono `16_autovalori/`, `19_coniche_quadriche/` e `04_sistemi_gauss/`.
 
 ## 1. Contenuto
 
@@ -96,4 +101,5 @@ Comando: `python video_<argomento>.py` produce `<argomento>.mp4`.
 - La pagina HTML si apre con doppio clic, funziona offline (a parte i font) e non dà errori in console.
 - La pagina è leggibile sia in tema chiaro sia in tema scuro, e anche a 375 px di larghezza.
 - Tutti i numeri del video e della pagina coincidono con quelli della guida.
-- Il nome dei file segue lo schema `video_<argomento>.py`, `<argomento>.mp4`, `<argomento>.html`, in minuscolo e con `_` al posto degli spazi.
+- Il nome dei file segue lo schema `NN_argomento/video_<argomento>.py`, `<argomento>.mp4`, `<argomento>.html`, in minuscolo e con `_` al posto degli spazi.
+- La nuova cartella compare in `animazioni/README.md` e in `animazioni/index.html`, e i link funzionano.

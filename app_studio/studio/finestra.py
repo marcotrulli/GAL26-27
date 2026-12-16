@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import multiprocessing as mp
 import os
+from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 
 import sympy as sp
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QPalette, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtGui import QColor, QFont, QImage, QPageSize, QPainter, QPalette, QPdfWriter, QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QPushButton, QScrollArea,
                                QSpinBox, QSplitter, QStyleFactory, QTableWidget, QTableWidgetItem, QVBoxLayout,
                                QWidget)
@@ -57,6 +58,11 @@ PREDEFINITI = [
     ("G", "matrice", [["1", "1"], ["1", "2"]]),          # §17: matrice di Gram
     ("Bs", "matrice", [["1", "1"], ["1", "0"], ["0", "1"]]),  # §17: b1 = (1, 1, 0), b2 = (1, 0, 1)
     ("Sy", "matrice", [["2", "-1", "-1"], ["-1", "2", "-1"], ["-1", "-1", "2"]]),  # §17: autospazio doppio
+    ("P", "vettore", [["1"], ["0"], ["0"]]),             # punti e direzioni per rette e piani
+    ("Q", "vettore", [["0"], ["1"], ["0"]]),
+    ("d", "vettore", [["1"], ["1"], ["1"]]),
+    ("U", "matrice", [["1", "0"], ["0", "1"], ["0", "0"]]),  # U = piano z = 0
+    ("W", "matrice", [["1", "0"], ["0", "0"], ["0", "1"]]),  # W = piano y = 0 → U ∩ W = asse x
 ]
 
 
@@ -364,9 +370,12 @@ class PannelloOperazione(QFrame):
             self.zona.addWidget(cb)
         for nome in op.scalari:
             self.zona.addWidget(QLabel(f"{nome} ="))
-            e = QLineEdit({"k": "2", "α": "2", "β": "1", "q": "x^2 + 4xy + y^2"}.get(nome, "1"))
-            e.setMaximumWidth(260 if nome == "q" else 70)
-            e.setMinimumWidth(200 if nome == "q" else 0)
+            e = QLineEdit({"k": "2", "α": "2", "β": "1", "q": "x^2 + 4xy + y^2",
+                           "q(x,y)": "3x^2 + 2xy + 3y^2 + 2x + 6y + 1",
+                           "q(x,y,z)": "x^2 + 2xy + y^2 - 2z^2 - 2x + 4y + 6z + 1"}.get(nome, "1"))
+            lungo = nome.startswith("q")
+            e.setMaximumWidth(380 if lungo else 70)
+            e.setMinimumWidth(260 if lungo else 0)
             e.returnPressed.connect(self.calcola.emit)
             self.scalari.append(e)
             self.zona.addWidget(e)
@@ -529,7 +538,13 @@ class Finestra(QMainWindow):
         self.lavagna = Lavagna(self.lavoratore)
 
         g = carta(); gl = QVBoxLayout(g); gl.addWidget(titolo("Grafico")); gl.addWidget(self.grafico, 1)
-        p = carta(); pl = QVBoxLayout(p); pl.addWidget(titolo("Passaggi")); pl.addWidget(self.lavagna, 1)
+        p = carta(); pl = QVBoxLayout(p)
+        testa = QHBoxLayout(); testa.addWidget(titolo("Passaggi")); testa.addStretch(1)
+        self.b_esporta = QPushButton("Esporta PDF/PNG")
+        self.b_esporta.setToolTip("Salva grafico e passaggi in un PDF o in un'immagine PNG")
+        self.b_esporta.clicked.connect(self._esporta)
+        testa.addWidget(self.b_esporta)
+        pl.addLayout(testa); pl.addWidget(self.lavagna, 1)
         split = QSplitter(Qt.Horizontal)
         split.addWidget(g); split.addWidget(p)
         split.setSizes([560, 520])
@@ -604,6 +619,59 @@ class Finestra(QMainWindow):
         larg, scala = self.lavagna.misure()
         self.lavoratore.esegui(lavagna.disegna, (r.righe, larg, scala),
                                lambda img: self._arrivato((r, img), larg, scala))
+
+    def _esporta(self, percorso=None):
+        """Salva il grafico (fermo a t = 1) e i passaggi in un PDF (A4, più pagine se serve) o in un PNG."""
+        if percorso is None:
+            percorso, _ = QFileDialog.getSaveFileName(self, "Esporta grafico e passaggi",
+                                                      str(Path.home() / "gal_passaggi.pdf"),
+                                                      "PDF (*.pdf);;Immagine PNG (*.png)")
+        if not percorso:
+            return False
+        lav = self.lavagna.etic.pixmap()
+        if lav is None or lav.isNull():
+            return False
+        if self.grafico.scena is not None:
+            self.grafico.timer.stop()
+            self.grafico._disegna(1.0)
+            self.grafico.canvas.draw()
+        graf = self.grafico.canvas.grab().toImage()
+        lav_img = lav.toImage()
+        if percorso.lower().endswith(".png"):
+            larg = max(graf.width(), lav_img.width())
+            img = QImage(larg, graf.height() + lav_img.height(), QImage.Format_RGB32)
+            img.fill(QColor(CARTA))
+            pt = QPainter(img)
+            pt.drawImage(0, 0, graf)
+            pt.drawImage(0, graf.height(), lav_img)
+            pt.end()
+            return img.save(percorso)
+        if not percorso.lower().endswith(".pdf"):
+            percorso += ".pdf"
+        pdf = QPdfWriter(percorso)
+        pdf.setPageSize(QPageSize(QPageSize.A4))
+        pdf.setResolution(150)
+        pdf.setTitle("GAL • passaggi")
+        pt = QPainter(pdf)
+        W = pdf.width()
+        H = pdf.height()
+        # pagina 1: il grafico in alto
+        g = graf.scaledToWidth(int(W * 0.7), Qt.SmoothTransformation)
+        pt.drawImage(int((W - g.width()) / 2), 0, g)
+        y = g.height() + 20
+        # poi i passaggi, tagliati a strisce alte quanto lo spazio rimasto
+        scala = W / lav_img.width()
+        sorgente_y = 0
+        while sorgente_y < lav_img.height():
+            spazio = int((H - y) / scala)
+            pezzo = lav_img.copy(0, sorgente_y, lav_img.width(), min(spazio, lav_img.height() - sorgente_y))
+            pt.drawImage(0, y, pezzo.scaledToWidth(W, Qt.SmoothTransformation))
+            sorgente_y += spazio
+            if sorgente_y < lav_img.height():
+                pdf.newPage()
+                y = 0
+        pt.end()
+        return True
 
     def closeEvent(self, ev):
         self.lavoratore.chiudi()

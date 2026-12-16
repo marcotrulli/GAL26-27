@@ -846,6 +846,59 @@ OPERAZIONI += [
 ]
 
 
+# §02, §14 e §07–§10: definite in geometria.py
+from .geometria import (cartesiane, coordinate, distanza_punto_piano, distanza_punto_retta, due_rette,  # noqa: E402
+                        grassmann, indipendenza, piano_tre_punti, retta)
+
+
+def _stesse_n(*o):
+    n = o[0].valori.rows
+    for x in o[1:]:
+        if x.valori.rows != n:
+            return f"{o[0].nome} e {x.nome} devono avere lo stesso numero di componenti."
+    return None
+
+
+def _r3_tutti(*o):
+    return _stesse_n(*o) or (None if o[0].valori.rows == 3 else "Serve R³ (n_v = 3).")
+
+
+def _stesse_righe(U, W):
+    return None if U.valori.rows == W.valori.rows else f"{U.nome} e {W.nome} devono avere lo stesso numero di righe."
+
+
+OPERAZIONI += [
+    Operazione("retta per P con direzione d", "Rette e piani", ("vettore", "vettore"), retta, controllo=_stesse_n,
+               etichette=("punto P", "direzione d")),
+    Operazione("piano per tre punti", "Rette e piani", ("vettore", "vettore", "vettore"), piano_tre_punti,
+               controllo=_r3_tutti, etichette=("P", "Q", "R")),
+    Operazione("distanza punto-piano", "Rette e piani", ("vettore", "vettore", "vettore"), distanza_punto_piano,
+               controllo=_stesse_n, etichette=("punto", "piano per", "normale n")),
+    Operazione("distanza punto-retta", "Rette e piani", ("vettore", "vettore", "vettore"), distanza_punto_retta,
+               controllo=_stesse_n, etichette=("punto", "retta per", "direzione")),
+    Operazione("posizione di due rette", "Rette e piani", ("vettore",) * 4, due_rette, controllo=_stesse_n,
+               etichette=("r₁: P₁", "d₁", "r₂: P₂", "d₂")),
+    Operazione("indipendenza e base delle colonne", "Sottospazi", ("matrice",), indipendenza,
+               etichette=("colonne di",)),
+    Operazione("equazioni cartesiane di Span", "Sottospazi", ("matrice",), cartesiane, etichette=("colonne di",)),
+    Operazione("coordinate in una base", "Sottospazi", ("vettore", "matrice"), coordinate,
+               controllo=lambda v, B: _mv(B, v),
+               etichette=("vettore", "base (colonne di)")),
+    Operazione("somma e intersezione (Grassmann)", "Sottospazi", ("matrice", "matrice"), grassmann,
+               controllo=_stesse_righe, etichette=("U = colonne di", "W = colonne di")),
+]
+
+# §19: definite in quadriche.py
+from .quadriche import conica, quadrica3, quadrica_da_matrice  # noqa: E402
+
+OPERAZIONI += [
+    Operazione("conica da equazione", "Coniche e quadriche", (), conica, scalari=("q(x,y)",)),
+    Operazione("quadrica in R³ da equazione", "Coniche e quadriche", (), quadrica3, scalari=("q(x,y,z)",)),
+    Operazione("quadrica dalla matrice completa A'", "Coniche e quadriche", ("matrice",), quadrica_da_matrice,
+               etichette=("A' =",)),
+]
+
+
 def esegui(op: Operazione, oggetti: list, scalari: list) -> Risultato:
     """Controlla le dimensioni ed esegue. Gli errori diventano un Risultato con una riga rossa."""
     if op.controllo:

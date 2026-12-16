@@ -163,7 +163,12 @@ def disegna(righe, larghezza: int, scala: float = 1.0):
                         pezzi.append(_testo(parola.replace("$", r"\$"), size, riga.colore, serif, grassetto, dpi,
                                             size * 0.32 * scala))
             elif p[0] == "f":
-                pezzi.append(_testo(f"${p[1]}$", size * 1.12, riga.colore, False, False, dpi, sp_))
+                pz = _testo(f"${p[1]}$", size * 1.12, riga.colore, False, False, dpi, sp_)
+                disponibile = W - 2 * mg - 18 * scala
+                if pz.w > disponibile:     # formula più larga della lavagna: la rimpicciolisco
+                    nuova = max(6.0, size * 1.12 * disponibile / pz.w)
+                    pz = _testo(f"${p[1]}$", nuova, riga.colore, False, False, dpi, sp_)
+                pezzi.append(pz)
             else:
                 pezzi.append(_matrice(p[1], p[2], size * 1.05, riga.colore, dpi, scala, sp_))
         sopra = il * (2.2 if riga.stile == "sezione" else 1)

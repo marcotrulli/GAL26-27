@@ -1,0 +1,85 @@
+<title>Animazioni GAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Indice delle animazioni: una scheda per argomento, nell'ordine della guida. Colori della guida di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e;
+  --f-display: "Crimson Pro", Georgia, serif; --f-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body);
+  padding: 28px max(16px, env(safe-area-inset-left, 0px)) 48px; }
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 22px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1 { font-family: var(--f-display); color: var(--blu); font-size: clamp(30px, 5vw, 42px); margin: 4px 0; line-height: 1.15; }
+.lead { color: var(--muted); max-width: 70ch; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.num { font: 600 13px var(--f-body); color: var(--ocra); }
+.card h2 { font-family: var(--f-display); color: var(--blu); font-size: 23px; margin: 0; line-height: 1.15; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+a.btn { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--bg); }
+a.btn.primary { background: var(--verde); border-color: var(--verde); color: var(--paper); }
+a.btn:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL 2026/27 • animazioni</div>
+    <h1>Video e laboratori interattivi</h1>
+    <p class="lead">Un argomento per scheda, nell’ordine della guida ragionata. Le pagine si aprono nel browser e funzionano anche offline; i video si aprono con il lettore del sistema. Per i conti completi su qualunque matrice c’è l’app di studio nella cartella <code>app_studio/</code>.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="num">§04</div>
+      <h2>Sistemi lineari e Gauss</h2>
+      <p>Ogni equazione è una retta; le mosse di Gauss le fanno ruotare senza spostare la soluzione. Rouché-Capelli e un sistema con parametro.</p>
+      <div class="links"><a class="btn primary" href="04_sistemi_gauss/sistemi_gauss.html">Laboratorio</a><a class="btn" href="04_sistemi_gauss/sistemi_gauss.mp4">Video 71 s</a></div>
+    </div>
+    <div class="card">
+      <div class="num">§15</div>
+      <h2>Applicazioni lineari</h2>
+      <p>La griglia che si deforma, nucleo e immagine, nullità + rango, teorema di interpolazione.</p>
+      <div class="links"><a class="btn primary" href="15_applicazioni_lineari/applicazioni_lineari.html">Laboratorio</a><a class="btn" href="15_applicazioni_lineari/applicazioni_lineari.mp4">Video 80 s</a></div>
+    </div>
+    <div class="card">
+      <div class="num">§16</div>
+      <h2>Autovalori e autovettori</h2>
+      <p>Le direzioni che non girano, il polinomio caratteristico, autospazi, P e D, i casi che non si diagonalizzano.</p>
+      <div class="links"><a class="btn primary" href="16_autovalori/autovalori_autovettori.html">Laboratorio</a><a class="btn" href="16_autovalori/autovalori_autovettori.mp4">Video 90 s</a></div>
+    </div>
+    <div class="card">
+      <div class="num">§17</div>
+      <h2>Spazi euclidei</h2>
+      <p>Prodotto scalare e angoli, proiezioni, Gram-Schmidt, teorema spettrale, segno delle forme quadratiche.</p>
+      <div class="links"><a class="btn primary" href="17_spazi_euclidei/spazi_euclidei.html">Laboratorio</a><a class="btn" href="17_spazi_euclidei/spazi_euclidei.mp4">Video 88 s</a></div>
+    </div>
+    <div class="card">
+      <div class="num">§19</div>
+      <h2>Coniche e quadriche</h2>
+      <p>Centro, traslazione e rotazione verso la forma canonica; coniche senza centro; galleria 3D delle quadriche.</p>
+      <div class="links"><a class="btn primary" href="19_coniche_quadriche/coniche_quadriche.html">Laboratorio</a><a class="btn" href="19_coniche_quadriche/coniche_quadriche.mp4">Video 90 s</a></div>
+    </div>
+    <div class="card">
+      <div class="num">§14–16</div>
+      <h2>Ripasso con voce</h2>
+      <p>Sottospazi affini, applicazioni lineari e diagonalizzazione: cosa sapere per gli esercizi e come leggere le consegne.</p>
+      <div class="links"><a class="btn primary" href="recap_14_16/recap_affini_diagonalizzazione.mp4">Video 7 min e mezzo</a></div>
+    </div>
+  </div>
+
+  <footer>Regole di stile per crearne altre: ISTRUZIONI_ANIMAZIONI.md. Esempi presi dalla Guida ragionata di GAL. Pagina di studio personale.</footer>
+</div>
