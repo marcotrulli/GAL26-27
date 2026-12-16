@@ -1,0 +1,416 @@
+<title>Laboratorio determinante</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: come applicazioni_lineari.html. Piano a sinistra, pannello "cosa sta succedendo" a destra,
+   sotto i tre riquadri e l'esercizio guidato. Palette della Guida ragionata di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93; --grigio: #8a94a3;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* matrice 2x2 in linea, con parentesi tonde */
+.mx { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: .1em .55em; margin: 0 .15em;
+  vertical-align: middle; position: relative; font-family: var(--f-mono); font-size: .92em; line-height: 1.25; text-align: center; }
+.mx.c1 { grid-template-columns: auto; }
+.mx::before, .mx::after { content: ""; position: absolute; top: 0; bottom: 0; width: .4em; border: 1.5px solid currentColor; }
+.mx::before { left: 0; border-right: none; border-radius: .5em 0 0 .5em; }
+.mx::after { right: 0; border-left: none; border-radius: 0 .5em .5em 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; flex-wrap: wrap; }
+.scrub input { flex: 1; min-width: 120px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 28ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; align-items: center; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .l1 { color: var(--e1); font-weight: 600; }
+.facts .l2 { color: var(--e2); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+.vstat { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 11em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+.steptext .err { color: var(--muted); }
+details { font-size: 14.5px; }
+details > div { margin-top: 8px; display: grid; gap: 6px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §05 della guida • cap. 1.3 delle note</div>
+    <h1>Il determinante, visto come un’area</h1>
+    <p class="lead">Le colonne di <span class="m">A</span> sono le immagini di <span class="m">e</span>₁ ed <span class="m">e</span>₂: il quadrato di area 1 diventa un parallelogramma di area |det <span class="m">A</span>|. Il segno dice se l’orientazione si rovescia. Trascina le punte delle colonne o usa le mosse di riga e guarda cosa succede al determinante.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano con il parallelogramma delle colonne di A"></canvas>
+      <div class="scrub">
+        <button id="play" class="primary">▶ Anima</button>
+        <input id="t" type="range" min="0" max="1" step="0.01" value="1" aria-label="Dal quadrato unitario al parallelogramma">
+        <span class="mono" id="tlab">t = 1</span>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--e1)">1ª colonna</span>
+        <span style="--c: var(--e2)">2ª colonna</span>
+        <span style="--c: var(--verde)">det &gt; 0</span>
+        <span style="--c: var(--rosso)">det &lt; 0</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>La matrice A</h3>
+        <div class="matrix-row">
+          <div class="matrix" role="group" aria-label="Matrice A">
+            <input id="a" type="number" step="0.5" value="2" aria-label="a11">
+            <input id="b" type="number" step="0.5" value="1" aria-label="a12">
+            <input id="c" type="number" step="0.5" value="3" aria-label="a21">
+            <input id="d" type="number" step="0.5" value="4" aria-label="a22">
+          </div>
+          <p class="colnote">Trascina le punte arancione e blu: sono le colonne. Aggancio alla griglia di passo 0,5.</p>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Cosa sta succedendo</h3>
+        <dl class="facts" id="facts"></dl>
+        <div class="pills" id="pills"></div>
+        <p class="explain" id="explain"></p>
+      </div>
+
+      <div class="card">
+        <h3>Mosse di riga: che effetto hanno?</h3>
+        <div class="presets" id="mosse"></div>
+        <p class="explain" id="effetto">Premi una mossa: la matrice cambia e il determinante segue una delle tre regole.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>det <span class="m">A</span> ≠ 0 vuol dire che le colonne «aprono» tutto il piano: nessuna è multipla dell’altra, il rango è 2 e <span class="m">A</span> si può invertire. det <span class="m">A</span> = 0 vuol dire che il piano si schiaccia su una retta.</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Premi più volte «R₂ ← R₂ + R₁»: il parallelogramma si deforma ma l’area resta uguale. «R₁ ↔ R₂» cambia solo il colore (il segno). «R₁ ← 2R₁» raddoppia l’area.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p>det(λ<span class="m">A</span>) = λ<sup>n</sup> det <span class="m">A</span>, non λ det <span class="m">A</span>. Con Gauss: −1 per ogni scambio, e se moltiplichi una riga per <span class="m">c</span> dividi il risultato per <span class="m">c</span>.</p>
+    </div></div>
+  </section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • matrice con parametro del §05</div>
+    <h2>Per quali λ è invertibile <span class="m">A</span><sub>λ</sub>?</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav">
+          <button id="prev">← Indietro</button>
+          <button id="next" class="primary">Avanti →</button>
+          <div class="dots" id="dots"></div>
+        </div>
+        <details>
+          <summary>Prova tu: det della matrice con righe (1, 2, 1), (2, 1, 0), (1, 1, 2)</summary>
+          <div>
+            <p>Con Gauss: <span class="m">R</span>₂ ← <span class="m">R</span>₂ − 2<span class="m">R</span>₁, <span class="m">R</span>₃ ← <span class="m">R</span>₃ − <span class="m">R</span>₁, poi <span class="m">R</span>₃ ← <span class="m">R</span>₃ − ⅓<span class="m">R</span>₂. Diagonale finale 1, −3, 5/3.</p>
+            <p>Solo somme di multipli di righe: il determinante non è cambiato, quindi det = 1 · (−3) · 5/3 = <b>−5</b>.</p>
+            <p>Controllo con Laplace sulla prima riga: 1 · 2 − 2 · 4 + 1 · 1 = −5.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §05 della Guida ragionata di GAL (note del corso, cap. 1.3). Video collegato: determinante.mp4. Determinanti di qualunque ordine, con Laplace e i passaggi, nell’app di studio (app_studio/). Pagina di studio personale. <a href="../index.html">← Tutte le animazioni</a></footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EPS = 1e-9;
+  const fmt = x => {
+    if (Math.abs(x) < 1e-9) x = 0;
+    const r = Math.round(x * 100) / 100;
+    const s = Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2).replace(/0$/, '').replace('.', ',');
+    return (r < 0 ? '−' : '') + s;
+  };
+  const par = x => x < 0 ? `(${fmt(x)})` : fmt(x);
+  const mx = (a, b, c, d) => `<span class="mx"><span>${fmt(a)}</span><span>${fmt(b)}</span><span>${fmt(c)}</span><span>${fmt(d)}</span></span>`;
+
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, R, cx = 0, cy = 0) {
+    const s = Math.min(w, h) / (2 * R);
+    return { s, P: (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s], W: (px, py) => [(px - w / 2) / s + cx, -(py - h / 2) / s + cy] };
+  }
+  function axes(ctx, V, R, w, h, M = null) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    for (let k = -Math.ceil(2 * R); k <= Math.ceil(2 * R); k++) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    if (M) {
+      ctx.strokeStyle = css('--verde'); ctx.globalAlpha = .3;
+      const N = 30;
+      for (let k = -N; k <= N; k++) for (const [p, q] of [[[k, -N], [k, N]], [[-N, k], [N, k]]]) {
+        const a = V.P(M[0] * p[0] + M[1] * p[1], M[2] * p[0] + M[3] * p[1]), b = V.P(M[0] * q[0] + M[1] * q[1], M[2] * q[0] + M[3] * q[1]);
+        ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    let [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(ctx, V, x1, y1, color, width = 3.5) {
+    const [a, b] = V.P(0, 0), [c, d] = V.P(x1, y1), len = Math.hypot(c - a, d - b);
+    if (len < 2) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    const ux = (c - a) / len, uy = (d - b) / len, hl = Math.min(13, len * 0.45);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c - ux * hl * 0.8, d - uy * hl * 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c, d); ctx.lineTo(c - ux * hl - uy * hl * 0.45, d - uy * hl + ux * hl * 0.45);
+    ctx.lineTo(c - ux * hl + uy * hl * 0.45, d - uy * hl - ux * hl * 0.45); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15, align = 'left') {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color; ctx.textAlign = align;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+  function parallelogramma(ctx, V, M, conEtichetta = true) {
+    const v = [M[0], M[2]], w = [M[1], M[3]], d = M[0] * M[3] - M[1] * M[2];
+    const col = d > 1e-9 ? css('--verde') : d < -1e-9 ? css('--rosso') : css('--muted');
+    const pts = [[0, 0], v, [v[0] + w[0], v[1] + w[1]], w].map(p => V.P(...p));
+    ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = .22; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .9; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    arrow(ctx, V, ...v, css('--e1')); arrow(ctx, V, ...w, css('--e2'));
+    if (conEtichetta) label(ctx, V, (v[0] + w[0]) / 2, (v[1] + w[1]) / 2, 'det = ' + fmt(d), col, 0, 5, 16, 'center');
+    return d;
+  }
+
+  // ---------- laboratorio ----------
+  const inp = ['a', 'b', 'c', 'd'].map($);
+  let A = [2, 1, 3, 4], t = 1, drag = null;
+  const presets = [
+    ['Esempio della guida', [2, 1, 3, 4]], ['Rotazione 90°', [0, -1, 1, 0]], ['Riflessione', [1, 0, 0, -1]],
+    ['Taglio', [1, 1, 0, 1]], ['Rango 1', [1, 2, 2, 4]], ['Scalare 2I', [2, 0, 0, 2]],
+  ];
+  presets.forEach(([n, M]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { setA(M); animate(); }; $('presets').appendChild(b); });
+  inp.forEach((el, i) => el.addEventListener('input', () => { const x = parseFloat(el.value.replace(',', '.')); if (!isNaN(x)) { A[i] = x; t = 1; $('t').value = 1; update(); } }));
+  function setA(M) { A = M.slice(); inp.forEach((el, i) => el.value = A[i]); }
+  const det = M => M[0] * M[3] - M[1] * M[2];
+  const Mt = () => [1 + t * (A[0] - 1), t * A[1], t * A[2], 1 + t * (A[3] - 1)];
+  const cv = $('cv');
+  const R = () => Math.min(9, Math.max(3.5, 1.15 * Math.max(...[A[0], A[2], A[1], A[3], A[0] + A[1], A[2] + A[3]].map(Math.abs))));
+
+  function draw() {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const r = R(), V = view(w, h, r, r * 0.35, r * 0.35);
+    const M = Mt();
+    axes(ctx, V, r, w, h, M);
+    parallelogramma(ctx, V, M, t > 0.98);
+    for (const [x, y, c] of [[M[0], M[2], '--e1'], [M[1], M[3], '--e2']]) {
+      const [px, py] = V.P(x, y);
+      ctx.save(); ctx.fillStyle = css(c); ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(px, py, 13, 0, 7); ctx.fill(); ctx.restore();
+    }
+    cv._V = V;
+  }
+  function facts() {
+    const [a, b, c, d] = A, D = det(A);
+    let rows = `<dt>det A</dt><dd>ad − bc = ${par(a)}·${par(d)} − ${par(b)}·${par(c)} = <b>${fmt(D)}</b></dd>
+      <dt>area</dt><dd>|det A| = ${fmt(Math.abs(D))}</dd>
+      <dt>rango</dt><dd>${Math.abs(D) > EPS ? 2 : (A.every(x => Math.abs(x) < EPS) ? 0 : 1)}</dd>`;
+    if (Math.abs(D) > EPS) rows += `<dt>A⁻¹</dt><dd>1/${fmt(D)} · ${mx(d, -b, -c, a)}</dd><dt>det A⁻¹</dt><dd>1/det A = ${fmt(1 / D)}</dd>`;
+    $('facts').innerHTML = rows;
+    const pill = (ok, s) => `<span class="pill ${ok ? 'si' : 'no'}">${s}</span>`;
+    $('pills').innerHTML = pill(Math.abs(D) > EPS, Math.abs(D) > EPS ? 'invertibile' : 'non invertibile') +
+      (Math.abs(D) > EPS ? pill(D > 0, D > 0 ? 'orientazione conservata' : 'orientazione rovesciata') : '');
+    let e;
+    if (Math.abs(D) < EPS) e = 'det = 0: le colonne sono parallele (o nulle), il parallelogramma è schiacciato su una retta. Il piano intero finisce su una retta, quindi A non si può invertire.';
+    else if (Math.abs(Math.abs(D) - 1) < EPS) e = `|det A| = 1: le aree non cambiano.${D < 0 ? ' Il segno meno dice che l’orientazione si rovescia, come in uno specchio.' : ''}`;
+    else e = `Ogni figura cambia area di un fattore ${fmt(Math.abs(D))}.${D < 0 ? ' Il segno meno: l’orientazione si rovescia (e₁ → e₂ diventa orario).' : ''}`;
+    $('explain').textContent = e;
+  }
+  function update() { $('tlab').textContent = 't = ' + fmt(t); draw(); facts(); }
+  function animate() {
+    if (reduce) { t = 1; $('t').value = 1; update(); return; }
+    const t0 = performance.now(), D = 1500;
+    facts();
+    const step = now => { const u = Math.min(1, (now - t0) / D); t = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; $('t').value = t; $('tlab').textContent = 't = ' + fmt(t); draw(); if (u < 1) requestAnimationFrame(step); };
+    t = 0; requestAnimationFrame(step);
+  }
+  $('play').onclick = animate;
+  $('t').addEventListener('input', e => { t = +e.target.value; $('tlab').textContent = 't = ' + fmt(t); draw(); });
+
+  // mosse di riga sulle righe (a b) e (c d)
+  const mosse = [
+    ['R₁ ↔ R₂', M => [M[2], M[3], M[0], M[1]], 'Scambio: det cambia segno.'],
+    ['R₁ ← 2R₁', M => [2 * M[0], 2 * M[1], M[2], M[3]], 'Riga per 2: det raddoppia.'],
+    ['R₂ ← R₂ + R₁', M => [M[0], M[1], M[2] + M[0], M[3] + M[1]], 'Somma di un multiplo: det non cambia.'],
+    ['R₂ ← R₂ − R₁', M => [M[0], M[1], M[2] - M[0], M[3] - M[1]], 'Somma di un multiplo: det non cambia.'],
+    ['2A (tutta)', M => M.map(x => 2 * x), 'Tutte e due le righe per 2: det × 2² = × 4.'],
+  ];
+  mosse.forEach(([n, f, regola]) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { const prima = det(A); setA(f(A)); t = 1; $('t').value = 1; update(); $('effetto').textContent = `${regola} Prima ${fmt(prima)}, ora ${fmt(det(A))}.`; };
+    $('mosse').appendChild(b);
+  });
+
+  // trascinamento delle colonne
+  const snap = x => Math.round(x * 2) / 2;
+  cv.addEventListener('pointerdown', e => {
+    const V = cv._V; if (!V) return;
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    let best = null, bd = 24;
+    for (const [k, p] of [['c1', [A[0], A[2]]], ['c2', [A[1], A[3]]]]) { const [x, y] = V.P(...p); const dd = Math.hypot(x - px, y - py); if (dd < bd) { bd = dd; best = k; } }
+    if (!best) return;
+    t = 1; $('t').value = 1; drag = best; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const r = cv.getBoundingClientRect(), [x, y] = cv._V.W(e.clientX - r.left, e.clientY - r.top).map(snap);
+    if (drag === 'c1') { A[0] = x; A[2] = y; } else { A[1] = x; A[3] = y; }
+    setA(A); $('tlab').textContent = 't = 1'; draw(); facts();
+  });
+  const fine = () => { if (drag) { drag = null; update(); } };
+  cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
+
+  // ---------- esercizio guidato: A_λ = (1 λ; 2 4) ----------
+  const cv2 = $('cv2');
+  const steps = [
+    { t: 'Il problema', l: 0, h: `<p><span class="m">A</span><sub>λ</sub> ha righe (1, λ) e (2, 4). Per quali λ è invertibile?</p><p>Basta il determinante: invertibile ⟺ det ≠ 0.</p>` },
+    { t: 'Procedimento 1: il determinante', l: 0, h: `<p class="big">det A<sub>λ</sub> = 1·4 − λ·2 = 4 − 2λ = 2(2 − λ)</p><p>Nel disegno λ = 0: area 4.</p>` },
+    { t: 'Procedimento 2: muovo λ', l: 1, h: `<p>λ = 1: det = 2. La seconda colonna (λ, 4) si avvicina alla prima (1, 2): l’area cala.</p>` },
+    { t: 'Il caso speciale: λ = 2', l: 2, h: `<p>det = 0: la seconda colonna (2, 4) è il doppio della prima. Il parallelogramma è schiacciato.</p><p class="big">rango 1, non invertibile</p>` },
+    { t: 'Oltre λ = 2', l: 3, h: `<p>λ = 3: det = −2. L’area torna positiva in valore assoluto, ma l’orientazione si è rovesciata (rosso).</p>` },
+    { t: 'Risposta', l: 3, h: `<p class="big">A<sub>λ</sub> invertibile ⟺ λ ≠ 2</p><p>Errore tipico: dimenticare che anche un det negativo va bene. Conta solo det ≠ 0.</p>` },
+  ];
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cv2);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const r = 3.6, V = view(w, h, r, 1.6, 2.6);
+    axes(ctx, V, r, w, h);
+    const l = steps[s].l;
+    parallelogramma(ctx, V, [1, l, 2, 4]);
+    label(ctx, V, -1.8, 5.9, `λ = ${l}`, css('--ocra'), 0, 0, 18);
+    if (l === 2) {
+      ctx.save(); ctx.strokeStyle = css('--muted'); ctx.setLineDash([5, 5]);
+      const [a, b] = [V.P(-1, -2), V.P(3, 6)]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.restore();
+    }
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  const redraw = () => { draw(); drawStep(); };
+  new ResizeObserver(draw).observe(cv);
+  new ResizeObserver(drawStep).observe(cv2);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redraw);
+  update(); renderStep();
+})();
+</script>

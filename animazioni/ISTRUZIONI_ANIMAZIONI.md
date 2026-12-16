@@ -5,7 +5,7 @@ Si può passare così com'è a un agente (Claude, ChatGPT, ecc.) insieme alla ri
 Esempio di richiesta:
 
 > Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e gli esempi in `animazioni/16_autovalori/`.
-> Crea un video e una pagina interattiva su «determinante» (§05 della guida),
+> Crea un video e una pagina interattiva su «sottospazi affini» (§14 della guida),
 > seguendo le stesse regole.
 
 Ogni argomento ha una cartella `NN_argomento/`, dove `NN` è il numero della sezione della guida

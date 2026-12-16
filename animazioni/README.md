@@ -6,6 +6,7 @@ Per vedere tutto in una volta apri **[`index.html`](index.html)** con doppio cli
 | Cartella | Argomento | Video | Pagina interattiva |
 |---|---|---|---|
 | [`04_sistemi_gauss/`](04_sistemi_gauss/) | Sistemi lineari, mosse di Gauss, Rouché-Capelli, parametro | `sistemi_gauss.mp4` (71 s) | `sistemi_gauss.html`: rette che ruotano a ogni passo di Gauss, 6 sistemi, esercizio con λ |
+| [`05_determinante/`](05_determinante/) | Determinante: area con segno, Laplace, Gauss, Binet | `determinante.mp4` (89 s) | `determinante.html`: colonne da trascinare, mosse di riga e il loro effetto, esercizio con λ |
 | [`15_applicazioni_lineari/`](15_applicazioni_lineari/) | Applicazioni lineari, nucleo, immagine, rango | `applicazioni_lineari.mp4` (80 s) | `applicazioni_lineari.html`: matrice modificabile, vettori da trascinare |
 | [`16_autovalori/`](16_autovalori/) | Autovalori, autovettori, diagonalizzazione | `autovalori_autovettori.mp4` (90 s) | `autovalori_autovettori.html`: 7 matrici, v che gira, esercizio con parametro |
 | [`17_spazi_euclidei/`](17_spazi_euclidei/) | Prodotto scalare, proiezioni, Gram-Schmidt, teorema spettrale, forme quadratiche | `spazi_euclidei.mp4` (88 s) | `spazi_euclidei.html`: 2 laboratori e 5 esercizi con correzione |

@@ -15,7 +15,7 @@ Contiene il materiale del corso, i temi d'esame degli anni passati e il material
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
 | Preparare l'orale | [`orale/GAL_Domande_Orale.pdf`](orale/GAL_Domande_Orale.pdf): le 128 domande della [lista del docente](corso/Lista_possibili_domande_orale.pdf), ognuna con risposta, enunciato, esempio, esercizio e scaletta (160 pagine) |
 | Leggere le note del corso più recenti | [`riassunti/versioni/GAL_2026-12-13.pdf`](riassunti/versioni/GAL_2026-12-13.pdf) (126 pagine) |
-| Vedere gli argomenti muoversi (video e laboratori) | [`animazioni/index.html`](animazioni/index.html): sistemi e Gauss (§04), applicazioni lineari (§15), autovalori (§16), spazi euclidei (§17), coniche e quadriche (§19), ripasso con voce dei §14–16 |
+| Vedere gli argomenti muoversi (video e laboratori) | [`animazioni/index.html`](animazioni/index.html): sistemi e Gauss (§04), determinante (§05), applicazioni lineari (§15), autovalori (§16), spazi euclidei (§17), coniche e quadriche (§19), ripasso con voce dei §14–16 |
 | Fare i conti su qualunque vettore o matrice, con passaggi e disegni | [`app_studio/`](app_studio/): programma con 40 operazioni per Windows, macOS e Linux (vedi [Scaricare e usare il materiale](#scaricare-e-usare-il-materiale)) |
 
 ## Scaricare e usare il materiale
@@ -109,7 +109,7 @@ gal/
 ├── corso/              materiale del docente: info, regole, domande d'orale, fogli, note vecchie
 ├── orale/              le 128 domande d'orale con risposte e scalette (PDF) e sorgenti Typst
 ├── animazioni/         video e laboratori interattivi, una sottocartella per argomento (index.html li elenca)
-│   ├── 04_sistemi_gauss/  15_applicazioni_lineari/  16_autovalori/
+│   ├── 04_sistemi_gauss/  05_determinante/  15_applicazioni_lineari/  16_autovalori/
 │   └── 17_spazi_euclidei/  19_coniche_quadriche/  recap_14_16/
 ├── app_studio/         programma Python con 40 operazioni: conti esatti, passaggi e grafici animati
 ├── guida_sorgente/     sorgente Typst della guida
@@ -175,6 +175,7 @@ Una sottocartella per argomento, con video (`.mp4`), pagina interattiva (`.html`
 | Cartella | Argomento |
 |---|---|
 | `04_sistemi_gauss/` | sistemi lineari, mosse di Gauss, Rouché-Capelli, parametro |
+| `05_determinante/` | determinante: area con segno, Laplace, Gauss, Binet |
 | `15_applicazioni_lineari/` | applicazioni lineari, nucleo, immagine, rango |
 | `16_autovalori/` | autovalori, autovettori, diagonalizzazione |
 | `17_spazi_euclidei/` | prodotto scalare, proiezioni, Gram-Schmidt, teorema spettrale, forme quadratiche |
@@ -217,9 +218,9 @@ Le istruzioni sono scritte per essere date a un agente AI così come sono.
 Esempio di richiesta:
 
 > Leggi `animazioni/ISTRUZIONI_ANIMAZIONI.md` e gli esempi in `animazioni/16_autovalori/`.
-> Crea video e pagina interattiva su «determinante» (§05 della guida), con gli stessi colori e la stessa struttura.
+> Crea video e pagina interattiva su «sottospazi affini» (§14 della guida), con gli stessi colori e la stessa struttura.
 
-L'agente crea la cartella `animazioni/05_determinante/` con `video_<argomento>.py`, `<argomento>.mp4` e `<argomento>.html`.
+L'agente crea la cartella `animazioni/14_sottospazi_affini/` con `video_<argomento>.py`, `<argomento>.mp4` e `<argomento>.html`.
 Va aggiunta anche ad `animazioni/README.md`, ad `animazioni/index.html` e alla tabella qui sopra.
 
 ## Avvertenze
