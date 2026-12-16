@@ -1,0 +1,568 @@
+<title>Laboratorio autovalori</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: come applicazioni_lineari.html. Piano a sinistra, pannello "cosa sta succedendo" a destra,
+   sotto i tre riquadri e l'esercizio guidato. Palette della Guida ragionata di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93; --grigio: #8a94a3;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* matrice 2x2 in linea, con parentesi tonde */
+.mx { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: .1em .55em; margin: 0 .15em;
+  vertical-align: middle; position: relative; font-family: var(--f-mono); font-size: .92em; line-height: 1.25; text-align: center; }
+.mx.c1 { grid-template-columns: auto; }
+.mx::before, .mx::after { content: ""; position: absolute; top: 0; bottom: 0; width: .4em; border: 1.5px solid currentColor; }
+.mx::before { left: 0; border-right: none; border-radius: .5em 0 0 .5em; }
+.mx::after { right: 0; border-left: none; border-radius: 0 .5em .5em 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; flex-wrap: wrap; }
+.scrub input { flex: 1; min-width: 120px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 28ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; align-items: center; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .l1 { color: var(--e1); font-weight: 600; }
+.facts .l2 { color: var(--e2); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+.vstat { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 11em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+.steptext .err { color: var(--muted); }
+details { font-size: 14.5px; }
+details > div { margin-top: 8px; display: grid; gap: 6px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §16 della guida • cap. 4 delle note</div>
+    <h1>Autovalori e autovettori, visti sul piano</h1>
+    <p class="lead">Una matrice <span class="m">A</span> sposta quasi tutti i vettori fuori dalla loro retta. Gli autovettori no: <span class="m">A v</span> = <span class="m">λ v</span>, cambiano solo lunghezza (e forse verso). Cambia la matrice, trascina <span class="m">v</span> o fallo girare, e guarda quando la diagonalizzazione funziona.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano cartesiano con la griglia trasformata da A e le rette degli autovettori"></canvas>
+      <div class="scrub">
+        <button id="play" class="primary">▶ Anima</button>
+        <button id="spin">↻ Gira v</button>
+        <input id="t" type="range" min="0" max="1" step="0.01" value="1" aria-label="Avanzamento della trasformazione">
+        <span class="mono" id="tlab">t = 1</span>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--e1)">autospazio di λ₁</span>
+        <span style="--c: var(--e2)">autospazio di λ₂</span>
+        <span style="--c: var(--viola)">v e A v</span>
+        <span style="--c: var(--verde)">griglia trasformata</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>La matrice A</h3>
+        <div class="matrix-row">
+          <div class="matrix" role="group" aria-label="Matrice A">
+            <input id="a" type="number" step="1" value="2" aria-label="a11">
+            <input id="b" type="number" step="1" value="1" aria-label="a12">
+            <input id="c" type="number" step="1" value="0" aria-label="a21">
+            <input id="d" type="number" step="1" value="3" aria-label="a22">
+          </div>
+          <p class="colnote">Le rette tratteggiate sono gli autospazi reali. Durante l’animazione restano ferme: chi ci sta sopra si allunga e basta.</p>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h3>Cosa sta succedendo</h3>
+        <div class="vstat" id="vstat"></div>
+        <dl class="facts" id="facts"></dl>
+        <div class="pills" id="pills"></div>
+        <p class="explain" id="explain"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boxes">
+    <div class="box semplici"><b>In parole semplici</b><div>
+      <p>Un autovettore è una direzione che <span class="m">A</span> non gira: la allunga di <span class="m">λ</span>. Se trovi due direzioni così, indipendenti, e le usi come base, <span class="m">A</span> diventa la diagonale <span class="m">D</span>: in quella base fa solo «×λ₁» e «×λ₂».</p>
+    </div></div>
+    <div class="box metodo"><b>Cosa osservare</b><div>
+      <p>Prova «Taglio <span class="m">J</span>»: una sola retta resta ferma, anche se λ = 1 è radice doppia. Poi «Rotazione 90°»: nessuna retta reale resta ferma. Poi «Scalare 2<span class="m">I</span>»: ogni vettore è autovettore.</p>
+    </div></div>
+    <div class="box esame"><b>Attenzione all’esame</b><div>
+      <p>Il polinomio è <span class="m">p</span>(<span class="m">t</span>) = det(<span class="m">t I</span> − <span class="m">A</span>). Le colonne di <span class="m">P</span> e la diagonale di <span class="m">D</span> vanno nello stesso ordine. E annota il campo: su ℝ o su ℂ la risposta cambia.</p>
+    </div></div>
+  </section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • esercizio con parametro</div>
+    <h2>Per quali <span class="m">a</span> è diagonalizzabile <span class="m">A</span><sub>a</sub>?</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav">
+          <button id="prev">← Indietro</button>
+          <button id="next" class="primary">Avanti →</button>
+          <div class="dots" id="dots"></div>
+        </div>
+        <details>
+          <summary>Prova tu: diagonalizza A con righe (4, 1) e (2, 3)</summary>
+          <div>
+            <p><span class="m">p</span>(<span class="m">t</span>) = <span class="m">t</span>² − 7<span class="m">t</span> + 10 = (<span class="m">t</span> − 2)(<span class="m">t</span> − 5), quindi λ₁ = 2 e λ₂ = 5, distinti: <span class="m">A</span> è diagonalizzabile.</p>
+            <p>λ = 2: 2<span class="m">I</span> − <span class="m">A</span> ha righe (−2, −1) e (−2, −1), cioè 2<span class="m">x</span> + <span class="m">y</span> = 0, quindi <span class="m">V</span>₂ = Span(1, −2).</p>
+            <p>λ = 5: 5<span class="m">I</span> − <span class="m">A</span> ha righe (1, −1) e (−2, 2), cioè <span class="m">x</span> = <span class="m">y</span>, quindi <span class="m">V</span>₅ = Span(1, 1).</p>
+            <p><span class="m">P</span> = <span class="mx"><span>1</span><span>1</span><span>−2</span><span>1</span></span>, <span class="m">D</span> = <span class="mx"><span>2</span><span>0</span><span>0</span><span>5</span></span>. Controllo: <span class="m">A P</span> = <span class="mx"><span>2</span><span>5</span><span>−4</span><span>5</span></span> = <span class="m">P D</span>. Puoi verificarlo anche nel laboratorio sopra.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §16 della Guida ragionata di GAL (note del corso, cap. 4). Video collegato: autovalori_autovettori.mp4. Pagina di studio personale.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EPS = 1e-9;
+
+  // ---------- numeri ----------
+  const fmt = x => {
+    if (Math.abs(x) < 1e-9) x = 0;
+    const r = Math.round(x * 100) / 100;
+    const s = Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2).replace(/0$/, '').replace('.', ',');
+    return (r < 0 ? '−' : '') + s;
+  };
+  const vec = (x, y) => { const sep = [x, y].some(z => Math.abs(z * 100 - Math.round(z * 100)) > 1e-6 || !Number.isInteger(Math.round(z * 100) / 100)) ? '; ' : ', '; return `(${fmt(x)}${sep}${fmt(y)})`; };
+  const mx = (a, b, c, d) => `<span class="mx"><span>${fmt(a)}</span><span>${fmt(b)}</span><span>${fmt(c)}</span><span>${fmt(d)}</span></span>`;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const nice = (x, y) => {
+    for (const k of [1, 2, 3, 4, 6]) {
+      const m = Math.max(Math.abs(x), Math.abs(y));
+      const X = x / m * k, Y = y / m * k;
+      if (Math.abs(X - Math.round(X)) < 1e-6 && Math.abs(Y - Math.round(Y)) < 1e-6) {
+        let p = Math.round(X), q = Math.round(Y);
+        const g = gcd(Math.abs(p), Math.abs(q)) || 1; p /= g; q /= g;
+        if (p < 0 || (p === 0 && q < 0)) { p = -p; q = -q; }
+        return [p, q];
+      }
+    }
+    // direzione irrazionale: la componente più piccola diventa 1
+    const m = Math.min(...[x, y].filter(z => Math.abs(z) > EPS).map(Math.abs));
+    let p = x / m, q = y / m;
+    if (p < 0 || (Math.abs(p) < EPS && q < 0)) { p = -p; q = -q; }
+    return [p, q];
+  };
+  // radice in forma esatta quando il discriminante è intero
+  const rootTxt = (tr, disc, sign) => {
+    const s = Math.sqrt(disc);
+    if (Math.abs(s - Math.round(s)) < 1e-9 || !Number.isInteger(Math.round(disc * 1e6) / 1e6) || !Number.isInteger(tr))
+      return fmt((tr + sign * s) / 2);
+    const q = disc / 4, approx = ` ≈ ${fmt((tr + sign * s) / 2)}`;
+    if (Number.isInteger(Math.round(q * 1e6) / 1e6))
+      return (Math.abs(tr) > EPS ? `${fmt(tr / 2)} ${sign > 0 ? '+' : '−'} ` : (sign > 0 ? '' : '−')) + `√${fmt(q)}` + approx;
+    return `(${fmt(tr)} ${sign > 0 ? '+' : '−'} √${fmt(disc)})/2` + approx;
+  };
+
+  // ---------- canvas ----------
+  function prep(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function view(w, h, xmin, xmax, ymin, ymax) {
+    const s = Math.min(w / (xmax - xmin), h / (ymax - ymin));
+    const cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
+    return {
+      s, P: (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s],
+      W: (px, py) => [(px - w / 2) / s + cx, -(py - h / 2) / s + cy],
+    };
+  }
+  function arrow(ctx, V, x0, y0, x1, y1, color, width = 3, dash = null) {
+    const [a, b] = V.P(x0, y0), [c, d] = V.P(x1, y1);
+    const len = Math.hypot(c - a, d - b);
+    if (len < 2) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    if (dash) ctx.setLineDash(dash);
+    const ux = (c - a) / len, uy = (d - b) / len, hl = Math.min(13, len * 0.45);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c - ux * hl * 0.8, d - uy * hl * 0.8); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(c, d);
+    ctx.lineTo(c - ux * hl - uy * hl * 0.45, d - uy * hl + ux * hl * 0.45);
+    ctx.lineTo(c - ux * hl + uy * hl * 0.45, d - uy * hl - ux * hl * 0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function label(ctx, V, x, y, text, color, dx = 8, dy = -8, size = 15) {
+    const [px, py] = V.P(x, y);
+    ctx.save(); ctx.font = `italic 600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color;
+    ctx.strokeStyle = css('--paper'); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.strokeText(text, px + dx, py + dy); ctx.fillText(text, px + dx, py + dy); ctx.restore();
+  }
+  function line(ctx, V, p, q, color, width = 2.5, dash = [7, 6], alpha = 1) {
+    const L = 60, n = Math.hypot(p, q); p /= n; q /= n;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha; if (dash) ctx.setLineDash(dash);
+    const [x1, y1] = V.P(-L * p, -L * q), [x2, y2] = V.P(L * p, L * q);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function axes(ctx, V, R, w, h) {
+    ctx.save(); ctx.strokeStyle = css('--grid0'); ctx.lineWidth = 1;
+    for (let k = -Math.ceil(R) - 2; k <= Math.ceil(R) + 2; k++) {
+      let [x] = V.P(k, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      let [, y] = V.P(0, k); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .55; ctx.lineWidth = 1.2;
+    let [x0, y0] = V.P(0, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    ctx.restore();
+  }
+  function grid(ctx, V, M, alpha = .35) {
+    ctx.save(); ctx.strokeStyle = css('--verde'); ctx.globalAlpha = alpha; ctx.lineWidth = 1;
+    const N = 30;
+    for (let k = -N; k <= N; k++) {
+      for (const [p0, p1] of [[[k, -N], [k, N]], [[-N, k], [N, k]]]) {
+        const [x1, y1] = V.P(...apply(M, ...p0)), [x2, y2] = V.P(...apply(M, ...p1));
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  const apply = (M, x, y) => [M[0] * x + M[1] * y, M[2] * x + M[3] * y];
+
+  // ---------- analisi spettrale 2x2 ----------
+  // direzione del nucleo di (λI − A); null se λI − A = 0 (tutto il piano)
+  function kerDir(A, l) {
+    const [a, b, c, d] = A;
+    const r1 = [l - a, -b], r2 = [-c, l - d];
+    if (Math.hypot(...r1) > 1e-7) return nice(b, l - a);
+    if (Math.hypot(...r2) > 1e-7) return nice(l - d, c);
+    return null;
+  }
+  function spectrum(A) {
+    const [a, b, c, d] = A, tr = a + d, det = a * d - b * c, disc = tr * tr - 4 * det;
+    if (disc > 1e-9) {
+      const s = Math.sqrt(disc), l1 = (tr - s) / 2, l2 = (tr + s) / 2;
+      return { tr, det, disc, kind: 'distinti', ls: [l1, l2], dirs: [kerDir(A, l1), kerDir(A, l2)], mg: [1, 1], ma: [1, 1] };
+    }
+    if (disc > -1e-9) {
+      const l = tr / 2, k = kerDir(A, l);
+      return { tr, det, disc: 0, kind: 'doppio', ls: [l], dirs: [k], mg: [k ? 1 : 2], ma: [2] };
+    }
+    return { tr, det, disc, kind: 'complessi', ls: [], dirs: [], re: tr / 2, im: Math.sqrt(-disc) / 2 };
+  }
+
+  // ---------- laboratorio ----------
+  const inp = ['a', 'b', 'c', 'd'].map($);
+  let A = [2, 1, 0, 3], v = [0, 1.5], t = 1, drag = false, spinning = false;
+  const presets = [
+    ['Esempio della guida', [2, 1, 0, 3]],
+    ['Taglio J', [1, 1, 0, 1]],
+    ['Rotazione 90°', [0, -1, 1, 0]],
+    ['Scalare 2I', [2, 0, 0, 2]],
+    ['Radici √2', [0, 2, 1, 0]],
+    ['Rango 1', [1, 1, 2, 2]],
+    ['Riflessione', [0, 1, 1, 0]],
+  ];
+  presets.forEach(([n, M]) => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { setA(M); animate(); };
+    $('presets').appendChild(b);
+  });
+  inp.forEach((el, i) => el.addEventListener('input', () => {
+    const x = parseFloat(el.value.replace(',', '.'));
+    if (!isNaN(x)) { A[i] = x; t = 1; $('t').value = 1; update(); }
+  }));
+  function setA(M) { A = M.slice(); inp.forEach((el, i) => el.value = A[i]); }
+  const Mt = () => [1 + t * (A[0] - 1), t * A[1], t * A[2], 1 + t * (A[3] - 1)];
+
+  const cv = $('cv');
+  function range() {
+    const pts = [v, apply(A, ...v)];
+    const m = Math.max(...pts.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
+    return Math.min(12, Math.max(4, m * 1.2));
+  }
+  let R = range();
+
+  // v sta su un autospazio? restituisce l'indice o -1
+  function onEigen(S) {
+    if (Math.hypot(...v) < EPS) return -1;
+    if (S.kind === 'doppio' && S.mg[0] === 2) return 0;
+    for (let i = 0; i < S.dirs.length; i++) {
+      const d = S.dirs[i]; if (!d) continue;
+      if (Math.abs(v[0] * d[1] - v[1] * d[0]) / Math.hypot(...d) < 1e-6) return i;
+    }
+    return -1;
+  }
+
+  function draw() {
+    const { ctx, w, h } = prep(cv);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const V = view(w, h, -R, R, -R, R);
+    axes(ctx, V, R, w, h);
+    const M = Mt(), S = spectrum(A);
+    grid(ctx, V, M);
+    const cols = [css('--e1'), css('--e2')];
+    if (S.kind === 'distinti' || (S.kind === 'doppio' && S.mg[0] === 1)) {
+      S.dirs.forEach((d, i) => {
+        line(ctx, V, ...d, cols[i], 2.5, [7, 6], .8);
+        const n = Math.hypot(...d), q = apply(M, d[0] / n * 1.5, d[1] / n * 1.5);
+        arrow(ctx, V, 0, 0, ...q, cols[i], 3);
+        const lp = [-d[0] / n * R * 0.75, -d[1] / n * R * 0.75];
+        label(ctx, V, ...lp, `V(λ = ${fmt(S.ls[i])})`, cols[i], 8, i ? 18 : -8, 14);
+      });
+    } else if (S.kind === 'doppio') {
+      for (let k = 0; k < 8; k++) {
+        const d = [Math.cos(k * Math.PI / 4) * 1.5, Math.sin(k * Math.PI / 4) * 1.5];
+        arrow(ctx, V, 0, 0, ...apply(M, ...d), cols[k % 2], 2.2);
+      }
+    }
+    // v e A v
+    const k = onEigen(S), fv = apply(M, ...v);
+    line(ctx, V, ...v, css('--viola'), 1.4, [3, 5], .6);
+    const [hx, hy] = V.P(...v);
+    ctx.save(); ctx.strokeStyle = css('--viola'); ctx.fillStyle = css('--paper'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    label(ctx, V, v[0], v[1], 'v', css('--viola'), 10, 18);
+    arrow(ctx, V, 0, 0, ...fv, k >= 0 ? css('--verde') : css('--viola'), 3.5);
+    label(ctx, V, ...fv, t > .98 ? (k >= 0 ? `Av = ${fmt(S.ls[Math.min(k, S.ls.length - 1)])}v` : 'Av') : 'M v', k >= 0 ? css('--verde') : css('--viola'), 8, -10);
+    cv._V = V;
+  }
+
+  function facts() {
+    const S = spectrum(A), [a, b, c, d] = A;
+    const term = (c, x) => Math.abs(c) < EPS ? '' : ` ${c > 0 ? '+' : '−'} ${Math.abs(Math.abs(c) - 1) < EPS && x ? '' : fmt(Math.abs(c))}${x}`;
+    const pTxt = 't²' + term(-S.tr, 't') + term(S.det, '');
+    const cTxt = (S.re ? fmt(S.re) + ' ' : '') + '± ' + (Math.abs(S.im - 1) < EPS ? '' : fmt(S.im) + ' ') + 'i';
+    let rows = `<dt>tr A, det A</dt><dd>${fmt(S.tr)}, ${fmt(S.det)}</dd>
+      <dt>p<sub>A</sub>(t)</dt><dd>${pTxt}</dd>
+      <dt>Δ = tr² − 4 det</dt><dd>${fmt(S.disc)}</dd>`;
+    let diagR = false, diagC = false, real = true;
+    if (S.kind === 'distinti') {
+      const [l1, l2] = S.ls, [d1, d2] = S.dirs;
+      rows += `<dt>λ₁</dt><dd class="l1">${rootTxt(S.tr, S.disc, -1)}</dd>
+        <dt>λ₂</dt><dd class="l2">${rootTxt(S.tr, S.disc, 1)}</dd>
+        <dt>V<sub>λ₁</sub></dt><dd class="l1">Span${vec(...d1)}</dd>
+        <dt>V<sub>λ₂</sub></dt><dd class="l2">Span${vec(...d2)}</dd>
+        <dt>m<sub>a</sub>, m<sub>g</sub></dt><dd>1 = 1 per entrambi</dd>
+        <dt>P, D</dt><dd>${mx(d1[0], d2[0], d1[1], d2[1])} ${mx(l1, 0, 0, l2)}</dd>`;
+      diagR = diagC = true;
+    } else if (S.kind === 'doppio') {
+      const l = S.ls[0];
+      rows += `<dt>λ (doppio)</dt><dd class="l1">${fmt(l)}</dd>
+        <dt>λI − A</dt><dd>${mx(l - a, -b, -c, l - d)}</dd>
+        <dt>V<sub>λ</sub></dt><dd class="l1">${S.mg[0] === 2 ? 'ℝ² (tutto il piano)' : 'Span' + vec(...S.dirs[0])}</dd>
+        <dt>m<sub>a</sub>, m<sub>g</sub></dt><dd>m<sub>a</sub> = 2, m<sub>g</sub> = ${S.mg[0]}</dd>`;
+      diagR = diagC = S.mg[0] === 2;
+    } else {
+      real = false;
+      rows += `<dt>λ in ℂ</dt><dd>${cTxt}</dd><dt>V<sub>λ</sub> in ℝ²</dt><dd>nessuno</dd>`;
+      diagC = true;
+    }
+    $('facts').innerHTML = rows;
+    const pill = (ok, s) => `<span class="pill ${ok ? 'si' : 'no'}">${ok ? '' : 'non '}${s}</span>`;
+    $('pills').innerHTML = (real ? pill(true, 'autovalori reali').replace('non ', '') : '<span class="pill no">autovalori non reali</span>')
+      + pill(diagR, 'diagonalizzabile su ℝ') + pill(diagC, 'diagonalizzabile su ℂ');
+    let e;
+    if (S.kind === 'distinti') e = `Due autovalori reali distinti: ogni autovalore è semplice, quindi m<sub>g</sub> = m<sub>a</sub> = 1 e le due rette danno una base. Colonne di P e diagonale di D vanno nello stesso ordine.${Math.abs(S.det) < EPS ? ' Qui det A = 0, quindi λ = 0 è autovalore: V₀ è il nucleo, schiacciato nell’origine.' : ''}`;
+    else if (S.kind === 'doppio' && S.mg[0] === 2) e = `A = λI: ogni vettore è autovettore, V<sub>λ</sub> è tutto il piano. A è già diagonale.`;
+    else if (S.kind === 'doppio') e = `Radice doppia ma una sola retta ferma: m<sub>g</sub> = 1 < 2 = m<sub>a</sub>. Non ci sono due autovettori indipendenti, quindi A non è diagonalizzabile, né su ℝ né su ℂ.`;
+    else e = `Δ < 0: nessuna retta reale resta ferma, quindi niente autovalori su ℝ. Su ℂ gli autovalori ${cTxt} sono distinti, quindi lì A è diagonalizzabile.`;
+    $('explain').innerHTML = e;
+    const k = onEigen(S), fv = apply(A, ...v);
+    $('vstat').innerHTML = k >= 0
+      ? `<b style="color:var(--verde)">v = ${vec(...v)} è autovettore:</b> A v = ${vec(...fv)} = ${fmt(S.ls[Math.min(k, S.ls.length - 1)])} · v.`
+      : `v = ${vec(...v)}, A v = ${vec(...fv)}: non è un multiplo di v. Trascina v su una retta tratteggiata.`;
+  }
+
+  function update() { R = range(); $('tlab').textContent = 't = ' + fmt(t); draw(); facts(); }
+
+  function animate() {
+    if (reduce) { t = 1; $('t').value = 1; update(); return; }
+    const t0 = performance.now(), D = 1600;
+    R = range(); facts();
+    const step = now => {
+      const u = Math.min(1, (now - t0) / D);
+      t = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      $('t').value = t; $('tlab').textContent = 't = ' + fmt(t); draw();
+      if (u < 1) requestAnimationFrame(step);
+    };
+    t = 0; requestAnimationFrame(step);
+  }
+  function spin() {
+    if (spinning) return;
+    t = 1; $('t').value = 1;
+    const r = Math.max(1, Math.hypot(...v)), a0 = Math.atan2(v[1], v[0]), t0 = performance.now(), D = reduce ? 0 : 6000;
+    spinning = true;
+    const step = now => {
+      const u = D ? Math.min(1, (now - t0) / D) : 1;
+      const th = a0 + u * Math.PI;
+      v = [Math.round(r * Math.cos(th) * 1e6) / 1e6, Math.round(r * Math.sin(th) * 1e6) / 1e6];
+      R = Math.max(R, range()); $('tlab').textContent = 't = 1'; draw(); facts();
+      if (u < 1) requestAnimationFrame(step); else { spinning = false; update(); }
+    };
+    requestAnimationFrame(step);
+  }
+  $('play').onclick = animate;
+  $('spin').onclick = spin;
+  $('t').addEventListener('input', e => { t = +e.target.value; $('tlab').textContent = 't = ' + fmt(t); draw(); });
+
+  const snap = x => Math.round(x * 2) / 2;
+  cv.addEventListener('pointerdown', e => {
+    const V = cv._V; if (!V || spinning) return;
+    const r = cv.getBoundingClientRect(), [x, y] = V.P(...v);
+    if (Math.hypot(x - (e.clientX - r.left), y - (e.clientY - r.top)) > 24) return;
+    drag = true; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const r = cv.getBoundingClientRect();
+    v = cv._V.W(e.clientX - r.left, e.clientY - r.top).map(snap);
+    draw(); facts();
+  });
+  const end = () => { if (drag) { drag = false; update(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  // ---------- esercizio guidato: A_a = (2 a; 0 2) ----------
+  const cv2 = $('cv2');
+  const steps = [
+    { t: 'Il problema', a: 1, h: `<p>Per quali <span class="m">a</span> ∈ ℝ è diagonalizzabile <span class="m">A</span><sub>a</sub> = ${mx(2, 'a', 0, 2).replace('>a<', '><i>a</i><')}?</p><p>Nel disegno <span class="m">a</span> = 1: la griglia si allunga di 2 e scivola di lato.</p>` },
+    { t: 'Procedimento 1: il polinomio', a: 1, h: `<p>La matrice è triangolare per ogni <span class="m">a</span>: gli autovalori stanno sulla diagonale.</p><p class="big">p(t) = (t − 2)², m<sub>a</sub>(2) = 2</p>` },
+    { t: 'Procedimento 2: l’autospazio', a: 1, h: `<p>Risolvo (2<span class="m">I</span> − <span class="m">A</span><sub>a</sub>) <span class="m">v</span> = 0:</p><p class="big">${mx(0, '−a', 0, 0).replace('>−a<', '>−<i>a</i><')} (x, y) = 0 ⟺ a y = 0</p>` },
+    { t: 'L’errore tipico', a: 1, err: true, h: `<p class="err">«Divido per <span class="m">a</span>: <span class="m">y</span> = 0, quindi una sola retta e <span class="m">A</span><sub>a</sub> non è mai diagonalizzabile.» ✗</p><p>Dividere per <span class="m">a</span> si può solo se <span class="m">a</span> ≠ 0. Il caso <span class="m">a</span> = 0 va guardato a parte.</p>` },
+    { t: 'Procedimento 3a: a ≠ 0', a: 1, h: `<p>Allora <span class="m">y</span> = 0: <span class="m">V</span>₂ = Span(1, 0), m<sub>g</sub>(2) = 1 &lt; 2.</p><p>Solo la retta arancione resta ferma; il vettore viola esce dalla sua retta. <b style="color:var(--rosso)">Non diagonalizzabile.</b></p>` },
+    { t: 'Procedimento 3b: a = 0', a: 0, h: `<p>Allora 2<span class="m">I</span> − <span class="m">A</span>₀ = 0: ogni vettore sta in <span class="m">V</span>₂, m<sub>g</sub>(2) = 2 = m<sub>a</sub>(2).</p><p>Tutte le frecce si allungano di 2 senza girare: <span class="m">A</span>₀ = 2<span class="m">I</span> è già diagonale.</p>` },
+    { t: 'Risposta', a: 0, h: `<p class="big">A<sub>a</sub> diagonalizzabile ⟺ a = 0</p><p>Negli esercizi con parametro: trova i valori che annullano qualcosa (qui <span class="m">a</span>) e trattali come casi separati prima di dividere.</p>` },
+  ];
+  let s = 0;
+  steps.forEach(() => $('dots').appendChild(document.createElement('i')));
+  function renderStep() {
+    $('steptext').innerHTML = `<h3>${steps[s].t}</h3>${steps[s].h}`;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+    $('prev').disabled = s === 0; $('next').disabled = s === steps.length - 1;
+    drawStep();
+  }
+  function drawStep() {
+    const { ctx, w, h } = prep(cv2);
+    ctx.fillStyle = css('--paper'); ctx.fillRect(0, 0, w, h);
+    const V = view(w, h, -4, 4, -4, 4);
+    axes(ctx, V, 5, w, h);
+    const a = steps[s].a, M = [2, a, 0, 2];
+    grid(ctx, V, M, .3);
+    if (s >= 2 && a !== 0) { line(ctx, V, 1, 0, css('--e1'), 3, null, .8); label(ctx, V, -3.6, 0, 'V₂', css('--e1'), 0, -8); }
+    if (a !== 0) {
+      line(ctx, V, 0, 1, css('--viola'), 1.4, [3, 5], .6);
+      arrow(ctx, V, 0, 0, ...apply(M, 1, 0), css('--e1'), 3); label(ctx, V, 2, 0, 'A e₁ = 2e₁', css('--e1'), -30, 22, 14);
+      arrow(ctx, V, 0, 0, ...apply(M, 0, 1), css('--viola'), 3.5); label(ctx, V, ...apply(M, 0, 1), 'A e₂', css('--viola'), 8, -6);
+      if (steps[s].err) label(ctx, V, -3.8, -3.5, 'a = 0 dimenticato ✗', css('--grigio'), 0, 0, 16);
+    } else {
+      for (let k = 0; k < 8; k++) {
+        const d = [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)];
+        arrow(ctx, V, 0, 0, ...apply(M, ...d), k % 2 ? css('--e2') : css('--e1'), 2.4);
+      }
+      label(ctx, V, -3.8, -3.5, 'a = 0: tutto è autovettore', css('--verde'), 0, 0, 16);
+    }
+    label(ctx, V, -3.8, 3.4, `a = ${a}`, css('--ocra'), 0, 0, 17);
+  }
+  $('prev').onclick = () => { if (s > 0) { s--; renderStep(); } };
+  $('next').onclick = () => { if (s < steps.length - 1) { s++; renderStep(); } };
+
+  // ---------- avvio ----------
+  const redraw = () => { draw(); drawStep(); };
+  new ResizeObserver(draw).observe(cv);
+  new ResizeObserver(drawStep).observe(cv2);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts) document.fonts.ready.then(redraw);
+  update(); renderStep();
+})();
+</script>

@@ -9,3 +9,7 @@ __pycache__/
 riassunti/versioni_guida/
 riassunti/pagine_nuove/
 animazioni/recap_audio/
+
+# Ambiente Python dell'app di studio
+app_studio/.venv/
+.pytest_cache/
