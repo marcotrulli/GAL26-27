@@ -29,7 +29,7 @@ DIMENSIONI = {"titolo": 17, "sezione": 15, "normale": 12.5, "piccolo": 11}
 MARGINE = 14          # px (logici)
 SPAZIO = 6            # tra due pezzi della stessa riga
 INTERLINEA = 9        # tra due righe
-_MAX_CACHE = 6000
+_MAX_CACHE = 1500
 
 
 # ------------------------------------------------------------------ rasterizzazione con cache

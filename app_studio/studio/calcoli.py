@@ -899,6 +899,86 @@ OPERAZIONI += [
 ]
 
 
+# Operazioni aggiunte in extra.py
+from .extra import (appartenenza_span, cauchy_schwarz, complemento_ortogonale, completamento_base,  # noqa: E402
+                    decomposizione_spettrale, due_piani, matrice_ortogonale, matrice_proiezione,
+                    polinomio_caratteristico, retta_piano, riflessione, rotazione, sistema_parametro)
+
+OPERAZIONI += [
+    Operazione("complemento ortogonale W⊥", "Extra", ("matrice",), complemento_ortogonale,
+               etichette=("W = Span delle colonne di",)),
+    Operazione("matrice di proiezione P", "Extra", ("matrice",), matrice_proiezione,
+               etichette=("su W = Span delle colonne di",)),
+    Operazione("decomposizione spettrale Σ λᵢPᵢ", "Extra", ("matrice",), decomposizione_spettrale, controllo=_sim),
+    Operazione("matrice ortogonale? (QᵀQ = I)", "Extra", ("matrice",), matrice_ortogonale, controllo=_quadrata),
+    Operazione("riflessione di v rispetto a W", "Extra", ("vettore", "matrice"), riflessione, controllo=_proj_w,
+               etichette=("rifletti", "rispetto a W = Span delle colonne di")),
+    Operazione("rotazione attorno a un asse in R³", "Extra", ("vettore", "vettore", "vettore"), rotazione,
+               scalari=("θ",), controllo=_r3_tutti, etichette=("asse per P =", "direzione d =", "ruota v =")),
+    Operazione("Cauchy-Schwarz e triangolare", "Extra", ("vettore", "vettore"), cauchy_schwarz,
+               controllo=_stessa_n),
+    Operazione("v appartiene a Span(A)?", "Extra", ("vettore", "matrice"), appartenenza_span, controllo=_proj_w,
+               etichette=("v =", "Span delle colonne di")),
+    Operazione("completamento a una base di Rⁿ", "Extra", ("matrice",), completamento_base,
+               etichette=("parti dalle colonne di",)),
+    Operazione("sistema con parametro (Rouché)", "Extra", ("matrice", "vettore"), sistema_parametro,
+               controllo=_sist),
+    Operazione("retta e piano in R³", "Extra", ("vettore", "vettore", "vettore", "vettore"), retta_piano,
+               controllo=_r3_tutti, etichette=("retta per P =", "direzione d =", "piano per Q =", "normale N =")),
+    Operazione("due piani in R³", "Extra", ("vettore", "vettore", "vettore", "vettore"), due_piani,
+               controllo=_r3_tutti, etichette=("Q₁ =", "N₁ =", "Q₂ =", "N₂ =")),
+    Operazione("polinomio caratteristico e traccia", "Extra", ("matrice",), polinomio_caratteristico,
+               controllo=_quadrata),
+]
+
+
+# Ordine di studio: prima le operazioni di base, poi un gruppo per capitolo della guida.
+# Ogni nuova operazione va aggiunta qui sotto, altrimenti l'app non parte.
+ORDINE = [
+    ("Basi: vettori e matrici", ["u + v", "k · u", "α·u + β·v", "A + B", "k · A", "trasposta Aᵀ",
+                                 "matrice per vettore A·v", "prodotto A·B", "determinante",
+                                 "Gauss e rango", "inversa A⁻¹"]),
+    ("Sistemi lineari (cap. 1)", ["sistema A·x = b", "sistema con parametro (Rouché)"]),
+    ("Rette e piani (cap. 0 e 2.7)", ["retta per P con direzione d", "piano per tre punti",
+                                       "posizione di due rette", "retta e piano in R³", "due piani in R³"]),
+    ("Sottospazi (cap. 2)", ["indipendenza e base delle colonne", "v appartiene a Span(A)?",
+                              "completamento a una base di Rⁿ", "coordinate in una base",
+                              "equazioni cartesiane di Span", "somma e intersezione (Grassmann)"]),
+    ("Applicazioni lineari (cap. 3)", ["nucleo, immagine, rango", "matrice nelle basi B, C",
+                                        "cambio di base P⁻¹AP"]),
+    ("Autovalori (cap. 4)", ["polinomio caratteristico e traccia", "autovalori e autospazi",
+                           "diagonalizzazione (P, D)"]),
+    ("Spazi euclidei (cap. 5)", ["prodotto scalare ⟨u, v⟩", "norma ‖u‖", "angolo tra u e v",
+                                  "proiezione di u su v", "prodotto vettoriale u × v",
+                                  "prodotto scalare con G", "Gram-Schmidt sulle colonne",
+                                  "complemento ortogonale W⊥", "matrice di proiezione P", "proiezione di v su W",
+                                  "riflessione di v rispetto a W", "Cauchy-Schwarz e triangolare",
+                                  "distanza punto-piano", "distanza punto-retta",
+                                  "teorema spettrale (Q ortogonale)", "decomposizione spettrale Σ λᵢPᵢ",
+                                  "matrice ortogonale? (QᵀQ = I)", "rotazione attorno a un asse in R³",
+                                  "forma quadratica da matrice",
+                                  "forma quadratica da polinomio"]),
+    ("Coniche e quadriche (cap. 6)", ["conica da equazione", "quadrica in R³ da equazione",
+                                       "quadrica dalla matrice completa A'"]),
+]
+
+
+def _ordina():
+    per_nome = {op.nome: op for op in OPERAZIONI}
+    nuove = []
+    for gruppo, nomi in ORDINE:
+        for nome in nomi:
+            op = per_nome.pop(nome)
+            op.gruppo = gruppo
+            nuove.append(op)
+    if per_nome:
+        raise ValueError(f"Operazioni non presenti in ORDINE: {sorted(per_nome)}")
+    OPERAZIONI[:] = nuove
+
+
+_ordina()
+
+
 def esegui(op: Operazione, oggetti: list, scalari: list) -> Risultato:
     """Controlla le dimensioni ed esegue. Gli errori diventano un Risultato con una riga rossa."""
     if op.controllo:

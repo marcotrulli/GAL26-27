@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 import sympy as sp
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPageSize, QPainter, QPalette, QPdfWriter, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QPushButton, QScrollArea,
                                QSpinBox, QSplitter, QStyleFactory, QTableWidget, QTableWidgetItem, QVBoxLayout,
                                QWidget)
@@ -39,6 +39,14 @@ QListWidget::item:selected {{ background: #eaf4f6; color: {TESTO}; }}
 QTableWidget {{ background: {CARTA}; gridline-color: {GRIGLIA}; border: 1px solid #d9dee6;
                font-family: 'DejaVu Sans Mono'; font-size: 14px; }}
 QScrollArea {{ border: none; background: {CARTA}; }}
+QPushButton#selettore {{ background: {CARTA}; color: {BLU}; font-weight: 600; font-size: 14px; text-align: left;
+                        padding: 7px 14px; border: 1px solid {VERDE}; }}
+QFrame#popup {{ background: {CARTA}; border: 1px solid {VERDE}; border-radius: 8px; }}
+QWidget#corpo {{ background: {CARTA}; }}
+QLabel#gruppo {{ color: {VERDE}; font-size: 11px; font-weight: 700; letter-spacing: 1px; }}
+QPushButton#voce {{ background: {SFONDO}; text-align: left; padding: 7px 10px; }}
+QPushButton#voce:hover {{ background: #eaf4f6; border-color: {VERDE}; }}
+QPushButton#voce:checked {{ background: {VERDE}; color: white; border-color: {VERDE}; }}
 """
 
 PREDEFINITI = [
@@ -310,6 +318,110 @@ def _pedice(n):
 
 # --------------------------------------------------------------------------- operazione
 
+class SelettoreOperazione(QPushButton):
+    """Bottone che mostra l'operazione scelta; al clic apre un pannello con ricerca e le operazioni
+    raggruppate per argomento (una griglia di bottoni per gruppo, invece di una lista lunga)."""
+    currentIndexChanged = Signal(int)
+    COLONNE = 3
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("selettore")
+        self.setMinimumWidth(300)
+        self.setCursor(Qt.PointingHandCursor)
+        self._k = None
+        self._bott: list[tuple[int, QPushButton]] = []
+        self._gruppi: list[tuple[QLabel, list[tuple[int, QPushButton]]]] = []
+        self.pop = QFrame(self, Qt.Popup)
+        self.pop.setObjectName("popup")
+        pl = QVBoxLayout(self.pop)
+        self.cerca = QLineEdit()
+        self.cerca.setPlaceholderText("Cerca un'operazione (det, inversa, Gauss…)")
+        self.cerca.textChanged.connect(self._filtra)
+        self.cerca.returnPressed.connect(self._primo)
+        pl.addWidget(self.cerca)
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        corpo = QWidget()
+        corpo.setObjectName("corpo")
+        cl = QVBoxLayout(corpo)
+        cl.setSpacing(4)
+        gruppo, griglia, n = None, None, 0
+        for k, op in enumerate(C.OPERAZIONI):
+            if op.gruppo != gruppo:
+                gruppo, n = op.gruppo, 0
+                et = QLabel(gruppo.upper())
+                et.setObjectName("gruppo")
+                cl.addSpacing(6)
+                cl.addWidget(et)
+                griglia = QGridLayout()
+                griglia.setSpacing(5)
+                cl.addLayout(griglia)
+                self._gruppi.append((et, []))
+            b = QPushButton(op.nome)
+            b.setObjectName("voce")
+            b.setCheckable(True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, k=k: self._scegli(k))
+            griglia.addWidget(b, n // self.COLONNE, n % self.COLONNE)
+            n += 1
+            self._bott.append((k, b))
+            self._gruppi[-1][1].append((k, b))
+        for c in range(self.COLONNE):
+            griglia.setColumnStretch(c, 1)
+        cl.addStretch(1)
+        area.setWidget(corpo)
+        pl.addWidget(area)
+        self.pop.setMinimumSize(760, 460)
+        self.clicked.connect(self._apri)
+
+    def currentData(self):
+        return self._k
+
+    def imposta(self, k):
+        if k == self._k:
+            return
+        self._k = k
+        op = C.OPERAZIONI[k]
+        self.setText(f"{op.nome}   ▾")
+        self.setToolTip(f"Gruppo: {op.gruppo}")
+        for kk, b in self._bott:
+            b.setChecked(kk == k)
+        self.currentIndexChanged.emit(k)
+
+    def imposta_per_nome(self, nome):
+        for k, op in enumerate(C.OPERAZIONI):
+            if op.nome == nome:
+                self.imposta(k)
+                return
+
+    def _apri(self):
+        self.cerca.clear()
+        self.pop.move(self.mapToGlobal(self.rect().bottomLeft()))
+        self.pop.show()
+        self.cerca.setFocus()
+
+    def _scegli(self, k):
+        self.pop.hide()
+        self.imposta(k)
+
+    def _filtra(self, testo):
+        t = testo.strip().lower()
+        for et, voci in self._gruppi:
+            visibili = 0
+            for k, b in voci:
+                ok = not t or t in C.OPERAZIONI[k].nome.lower() or t in C.OPERAZIONI[k].gruppo.lower()
+                b.setVisible(ok)
+                visibili += ok
+            et.setVisible(visibili > 0)
+
+    def _primo(self):
+        for k, b in self._bott:
+            if b.isVisible():
+                self._scegli(k)
+                return
+
+
 class PannelloOperazione(QFrame):
     calcola = Signal()
 
@@ -319,15 +431,7 @@ class PannelloOperazione(QFrame):
         self.oggetti = oggetti
         lay = QHBoxLayout(self)
         lay.addWidget(titolo("Operazione"))
-        self.combo = QComboBox()
-        self.combo.setMinimumWidth(230)
-        gruppo = None
-        for k, op in enumerate(C.OPERAZIONI):
-            if op.gruppo != gruppo:
-                gruppo = op.gruppo
-                self.combo.addItem(f"— {gruppo} —")
-                self.combo.model().item(self.combo.count() - 1).setEnabled(False)
-            self.combo.addItem(op.nome, k)
+        self.combo = SelettoreOperazione()
         lay.addWidget(self.combo)
         self.zona = QHBoxLayout()
         lay.addLayout(self.zona)
@@ -339,7 +443,7 @@ class PannelloOperazione(QFrame):
         self.scalari: list[QLineEdit] = []
         self.combo.currentIndexChanged.connect(self._costruisci)
         self.bott.clicked.connect(self.calcola.emit)
-        self.combo.setCurrentIndex(self.combo.findText("prodotto scalare ⟨u, v⟩"))
+        self.combo.imposta_per_nome("prodotto scalare ⟨u, v⟩")
         self._costruisci()
 
     def operazione(self) -> C.Operazione | None:
@@ -370,7 +474,7 @@ class PannelloOperazione(QFrame):
             self.zona.addWidget(cb)
         for nome in op.scalari:
             self.zona.addWidget(QLabel(f"{nome} ="))
-            e = QLineEdit({"k": "2", "α": "2", "β": "1", "q": "x^2 + 4xy + y^2",
+            e = QLineEdit({"k": "2", "α": "2", "β": "1", "θ": "pi/2", "q": "x^2 + 4xy + y^2",
                            "q(x,y)": "3x^2 + 2xy + 3y^2 + 2x + 6y + 1",
                            "q(x,y,z)": "x^2 + 2xy + y^2 - 2z^2 - 2x + 4y + 6z + 1"}.get(nome, "1"))
             lungo = nome.startswith("q")

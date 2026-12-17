@@ -425,3 +425,74 @@ def test_scene_e_formule_nuove():
                 ax = fig.add_subplot(projection="3d" if d3 else None)
                 G.SCENE[r.scena["tipo"]](ax, r.scena, u, d3)
                 FigureCanvasAgg(fig).draw()
+
+
+# ---------------------------------------------------------------- operazioni aggiunte (extra.py)
+
+def _op(nome):
+    return next(o for o in C.OPERAZIONI if o.nome == nome)
+
+
+def test_ordine_operazioni():
+    nomi = [o.nome for o in C.OPERAZIONI]
+    assert len(nomi) == len(set(nomi))
+    assert nomi[:4] == ["u + v", "k · u", "α·u + β·v", "A + B"]
+    assert C.OPERAZIONI[-1].gruppo.startswith("Coniche")
+
+
+def test_complemento_e_proiettore():
+    Bs = mat("Bs", [[1, 1], [1, 0], [0, 1]])
+    base = C.esegui(_op("complemento ortogonale W⊥"), [Bs], []).valore
+    assert len(base) == 1 and all((Bs.valori.T * b) == sp.zeros(2, 1) for b in base)
+    P = C.esegui(_op("matrice di proiezione P"), [Bs], []).valore
+    assert P == P.T and P * P == P and P.trace() == 2 and P * Bs.valori == Bs.valori
+
+
+def test_decomposizione_spettrale():
+    Sy = mat("Sy", [[2, -1, -1], [-1, 2, -1], [-1, -1, 2]])
+    pr = C.esegui(_op("decomposizione spettrale Σ λᵢPᵢ"), [Sy], []).valore
+    assert sum((lam * P for lam, P in pr), sp.zeros(3, 3)) == Sy.valori
+    assert sum((P for _, P in pr), sp.zeros(3, 3)) == sp.eye(3)
+
+
+def test_ortogonale_riflessione_rotazione():
+    rot = mat("Q", [[0, -1], [1, 0]])
+    assert C.esegui(_op("matrice ortogonale? (QᵀQ = I)"), [rot], []).valore is True
+    assert C.esegui(_op("matrice ortogonale? (QᵀQ = I)"), [mat("Q", [[1, 1], [0, 1]])], []).valore is False
+    Bs = mat("Bs", [[1, 1], [1, 0], [0, 1]])
+    w = vet("w", 1, 2, 2)
+    y = C.esegui(_op("riflessione di v rispetto a W"), [w, Bs], []).valore
+    assert (y.T * y)[0] == 9
+    y = C.esegui(_op("rotazione attorno a un asse in R³"),
+                 [vet("P", 0, 0, 0), vet("d", 0, 0, 1), vet("v", 1, 0, 0)], [sp.pi / 2]).valore
+    assert y == sp.Matrix([0, 1, 0])
+
+
+def test_span_e_completamento():
+    A = mat("A", [[1, 0], [0, 1], [0, 1]])
+    assert C.esegui(_op("v appartiene a Span(A)?"), [vet("v", 1, 2, 2), A], []).valore is True
+    assert C.esegui(_op("v appartiene a Span(A)?"), [vet("v", 0, 1, 0), A], []).valore is False
+    Bf = C.esegui(_op("completamento a una base di Rⁿ"), [A], []).valore
+    assert Bf.shape == (3, 3) and Bf.det() != 0 and Bf[:, :2] == A.valori
+
+
+def test_sistema_con_parametro():
+    a = sp.Symbol("a")
+    A = C.Oggetto("A", "matrice", sp.Matrix([[1, 1], [1, a]]))
+    b = vet("b", 1, 2)
+    assert C.esegui(_op("sistema con parametro (Rouché)"), [A, b], []).valore == [(1, 1, 2)]
+
+
+def test_retta_piano_due_piani_polinomio():
+    r = C.esegui(_op("retta e piano in R³"), [vet("P", 0, 0, 0), vet("d", 1, 1, 1), vet("Q", 0, 0, 1),
+                                               vet("N", 0, 0, 1)], []).valore
+    assert r[0] == "incidenti" and r[1] == sp.Matrix([1, 1, 1])
+    r = C.esegui(_op("retta e piano in R³"), [vet("P", 0, 0, 3), vet("d", 1, 0, 0), vet("Q", 0, 0, 1),
+                                               vet("N", 0, 0, 1)], []).valore
+    assert r == ("parallela", 2)
+    r = C.esegui(_op("due piani in R³"), [vet("a", 0, 0, 0), vet("N", 1, 0, 0), vet("b", 0, 0, 0),
+                                           vet("M", 0, 1, 0)], []).valore
+    assert r[0] == "retta" and r[2] == sp.Matrix([0, 0, 1])
+    Sy = mat("Sy", [[2, -1, -1], [-1, 2, -1], [-1, -1, 2]])
+    p = C.esegui(_op("polinomio caratteristico e traccia"), [Sy], []).valore
+    assert sp.expand(p - (sp.Symbol("t") ** 3 - 6 * sp.Symbol("t") ** 2 + 9 * sp.Symbol("t"))) == 0

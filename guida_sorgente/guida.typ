@@ -68,6 +68,6 @@
 #include "sezioni/15.typ"
 #include "sezioni/16.typ"
 #include "sezioni/17.typ"
-#include "sezioni/18.typ"
 #include "sezioni/19.typ"
+#include "sezioni/18.typ"
 // NUOVE-SEZIONI: le sezioni aggiunte con gli aggiornamenti delle note vanno incluse qui sopra.

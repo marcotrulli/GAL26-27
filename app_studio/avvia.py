@@ -3,13 +3,14 @@ Uso: ./avvia.sh  (crea l'ambiente la prima volta)  oppure  .venv/bin/python avvi
 Con «--foto file.png» salva uno screenshot della finestra e si chiude (serve per i controlli)."""
 import sys
 
-from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
-
-from studio.finestra import Finestra, tema_chiaro
 
 
 def main():
+    # Import qui dentro: il processo di calcolo (spawn) rilegge questo file e non deve caricare Qt e la finestra.
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from studio.finestra import Finestra, tema_chiaro
     app = QApplication(sys.argv)
     tema_chiaro(app)
     f = Finestra()
