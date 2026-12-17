@@ -11,6 +11,8 @@ Contiene il materiale del corso, i temi d'esame degli anni passati e il material
 |---|---|
 | Studiare la teoria capendo il perché | [`guide/GAL_Guida_Ragionata_Completa.pdf`](guide/GAL_Guida_Ragionata_Completa.pdf) (81 pagine, aggiornata al 5 dicembre 2026) |
 | Fare esercizi svolti passo per passo | [`esercizi/GAL_Esercizi_Guidati.pdf`](esercizi/GAL_Esercizi_Guidati.pdf): 129 esercizi; 1–80 per il primo midterm, 81–129 per il secondo |
+| Riconoscere il tipo di un esercizio e sapere teoria, formule e passi | [`esercizi/GAL_Scaletta_Generale.pdf`](esercizi/GAL_Scaletta_Generale.pdf): mappa «oggetto + domanda → scheda», strumenti trasversali (rango, vettori come colonne di $P$, coordinate), 23 schede generali senza conti numerici, formulario e checklist (31 pagine) |
+| Vedere come il docente svolge gli esercizi dei fogli | [`corso/esercitazioni_svolte/`](corso/esercitazioni_svolte/): le 11 esercitazioni scritte a mano (25 settembre – 9 dicembre 2026) |
 | Fare esercizi da solo, con le soluzioni alla fine | [`esercizi/GAL_Eserciziario_fino_applicazioni_lineari.pdf`](esercizi/GAL_Eserciziario_fino_applicazioni_lineari.pdf) (47 esercizi) |
 | Simulare l'esame | [`esami/`](esami/): il 2025-26 ha anche le soluzioni |
 | Preparare l'orale | [`orale/GAL_Domande_Orale.pdf`](orale/GAL_Domande_Orale.pdf): le 128 domande della [lista del docente](corso/Lista_possibili_domande_orale.pdf), ognuna con risposta, enunciato, esempio, esercizio e scaletta (160 pagine) |
@@ -128,6 +130,7 @@ gal/
 - `GAL_Esercizi_Guidati.pdf`: 129 esercizi svolti, 54 pagine. Ogni esercizio ha consegna, prima idea, passi numerati, controllo e regola da ricordare, con una fascia rigata per gli appunti.
   - Parte 1, esercizi 1–80: dal capitolo 0 a Grassmann (primo midterm).
   - Parte 2, esercizi 81–129: sottospazi affini, applicazioni lineari, diagonalizzazione, prodotti scalari, teorema spettrale, forme quadratiche e quadriche (secondo midterm). Chiude con 4 dimostrazioni prese dalla lista per l'orale.
+- `GAL_Scaletta_Generale.pdf`: scaletta generale per lo scritto, 31 pagine, senza conti numerici. Apre con una mappa che dal tipo di oggetto e dalla domanda porta alla scheda giusta, poi sei strumenti trasversali (rango, vettori come colonne di una matrice $P$, coordinate, equivalenze per le matrici quadrate, struttura delle soluzioni, formule di dimensione). Seguono 23 schede (dalla 4 alla 26), ognuna con «Lo riconosci se», «Teoria minima», «Scaletta», «Controllo finale» ed «Errori tipici». Chiude con formulario e checklist. Ricavata da fogli 1–11, esercitazioni 1–11, quiz 1–6 e temi d'esame 2021–2026.
 - `GAL_Eserciziario_fino_applicazioni_lineari.pdf`: 47 esercizi a risposta aperta, con soluzioni ragionate alla fine.
 - `sorgenti/`: i file [Typst](https://typst.app) dei PDF qui sopra e di `guide/GAL_Polinomi_in_algebra_lineare.pdf`.
   - `esercizi_guidati.typ` è il file principale degli esercizi guidati; include `guidati_parte1.typ` (1–80) e `guidati_parte2.typ` (81–129), con le funzioni comuni in `guidati_comune.typ`.
@@ -137,6 +140,7 @@ gal/
 
 61 temi d'esame, cioè prove in itinere e appelli.
 - `2021-22_altro_docente` … `2024-25_altro_docente`: Parte A e Parte B, senza soluzioni. In quegli anni il corso aveva un altro docente.
+- `2026-27`: prova in itinere del 30 ottobre 2026 (V1, V2 e soluzioni).
 - `2025-26_con_soluzioni`: versioni V1 e V2 e la cartella `Soluzioni/` con 6 svolgimenti.
 
 ### `corso/` (del docente)
@@ -144,7 +148,9 @@ gal/
 - `Informazioni_generali_GAL.pdf`: orari, aule, docenti, modalità d'esame.
 - `Regole_prova_scritta.pdf`: regole della prova scritta.
 - `Lista_possibili_domande_orale.pdf`: 5 pagine di possibili domande per l'orale, divise per argomento. Il docente avverte che la lista non le comprende tutte.
-- `fogli_esercizi/`: fogli 01–06 delle esercitazioni, senza soluzioni.
+- `fogli_esercizi/`: fogli 01–11 delle esercitazioni, senza soluzioni.
+- `quiz/`: i 6 quiz del corso (esercizi «dimostrare o confutare» e domande a risposta multipla).
+- `esercitazioni_svolte/`: le 11 esercitazioni svolte a mano (scansioni PDF, 25 settembre – 9 dicembre 2026), che correggono esercizi dei fogli 2–11.
 - `note/`: tre versioni vecchie delle note del corso (10 ottobre, 12 novembre e 21 novembre 2026).
 
 ### `riassunti/`
@@ -198,6 +204,10 @@ typst compile --root guida_sorgente guida_sorgente/guida.typ guide/GAL_Guida_Rag
 
 ```bash
 typst compile --root . esercizi/sorgenti/esercizi_guidati.typ esercizi/GAL_Esercizi_Guidati.pdf
+```
+
+```bash
+typst compile --root . esercizi/sorgenti/scaletta_generale.typ esercizi/GAL_Scaletta_Generale.pdf
 ```
 
 ```bash
