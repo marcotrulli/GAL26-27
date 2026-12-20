@@ -1,0 +1,11 @@
+{"video": "determinante", "scene": {
+"titolo": "Il determinante: un numero che misura le aree.",
+"area": "Le colonne di A sono le immagini di e uno ed e due: il quadrato di area uno diventa un parallelogramma. Il determinante è due per quattro meno uno per tre, cioè cinque. Ogni area viene moltiplicata per cinque.",
+"segno": "Se faccio girare la seconda colonna, il segno cambia. Determinante positivo: da v a w in senso antiorario. Zero: v e w sono allineati. Negativo: l'orientazione si rovescia. Scambiare due colonne cambia il segno.",
+"zero": "Con lambda diverso da due, il determinante è diverso da zero e la matrice è invertibile. Con lambda uguale a due, le colonne sono parallele e l'area si schiaccia a zero. Determinante zero significa rango minore di n.",
+"laplace": "Nello sviluppo di Laplace si sceglie la colonna con più zeri, con i segni a scacchiera. Qui resta un solo termine, e il determinante vale zero. Il parallelepipedo è piatto: la prima colonna è il doppio della terza.",
+"gauss": "Con Gauss: lo scambio di righe cambia il segno, moltiplicare una riga per c moltiplica il determinante per c, sommare un multiplo di un'altra riga non lo cambia. Alla fine si moltiplica la diagonale: meno cinque.",
+"binet": "Teorema di Binet: il determinante di A per B è il prodotto dei determinanti. Prima B raddoppia le aree, poi A le moltiplica per uno e mezzo: in tutto tre. Il determinante di lambda A è lambda alla n per il determinante di A.",
+"errore": "Se il determinante di A vale uno virgola venticinque, quanto vale quello di due A? Ogni colonna raddoppia, l'area fa per quattro: cinque. L'errore tipico è dire due volte il determinante.",
+"riepilogo": "Da ricordare: il valore assoluto è l'area, il segno dà il verso. Determinante diverso da zero vuol dire invertibile. Scambio meno uno, riga per c, somma nulla. Prova tu sulla pagina interattiva."
+}}

@@ -1,0 +1,11 @@
+{"video": "applicazioni_lineari", "scene": {
+"titolo": "Applicazioni lineari: cosa fanno ai vettori e alle dimensioni.",
+"linearita": "Una mappa è lineare se rispetta le combinazioni lineari. Sul piano: l'origine resta ferma, le rette restano rette, le parallele restano parallele. La griglia si deforma, ma resta una griglia.",
+"colonne": "Basta sapere dove vanno e uno ed e due. Le loro immagini sono le colonne di A: f di e uno vale due, uno, in arancione. f di e due vale meno uno, tre, in blu.",
+"vettore": "Prendo v uguale uno, uno, cioè e uno più e due. Per linearità, f di v è la somma delle due immagini: uno, quattro. È proprio il prodotto A per v.",
+"determinante": "Il quadratino di lato uno diventa un parallelogramma di area sette. Le colonne sono indipendenti: nucleo banale, immagine tutto il piano. La mappa è biettiva.",
+"rango1": "Ora le colonne sono parallele. Il nucleo si trova risolvendo A x uguale zero: è la retta rossa, e i suoi punti finiscono tutti nell'origine. L'immagine è la retta verde, generata dalle colonne.",
+"nullita_rango": "Teorema nullità più rango: dimensione del nucleo più dimensione dell'immagine fa la dimensione di partenza. Qui uno più uno fa due. Una dimensione si perde nel nucleo, l'altra sopravvive nell'immagine.",
+"interpolazione": "Esercizio. Si conoscono le immagini dei vettori di una base. Prima si trovano le coordinate di due, cinque nella base: meno tre e cinque. Poi si usano gli stessi coefficienti sulle immagini: dodici, meno undici. L'errore tipico è usare due e cinque come coordinate.",
+"riepilogo": "Da ricordare: le colonne di A sono le immagini della base. Il nucleo si trova con A x uguale zero. L'immagine è lo span delle colonne. Nullità più rango fa la dimensione di partenza."
+}}

@@ -1,0 +1,11 @@
+{"video": "autovalori_autovettori", "scene": {
+"titolo": "Autovalori, autovettori e diagonalizzazione.",
+"idea": "Applicando A, quasi tutti i vettori cambiano direzione. Due direzioni restano sulla loro retta e cambiano solo lunghezza. Sono gli autovettori, e il fattore è l'autovalore: A v uguale lambda v, con v diverso da zero.",
+"polinomio": "Si cerca dove A u è parallelo a u. Serve il determinante di lambda I meno A uguale a zero. Il polinomio caratteristico è t meno due per t meno tre: gli autovalori sono due e tre.",
+"autospazi": "Per ogni autovalore, un Gauss: l'autospazio è il nucleo di lambda I meno A. Per lambda due viene lo span di uno, zero. Per lambda tre, lo span di uno, uno. Sempre uno minore o uguale m g minore o uguale m a.",
+"diagonalizzazione": "Usando gli autovettori come base, A si limita ad allungare. P ha gli autovettori come colonne, D gli autovalori nello stesso ordine. Si controlla A P uguale P D. Errore tipico: scambiare l'ordine in D.",
+"non_diagonalizzabile": "Questa matrice ha autovalore uno con molteplicità algebrica due. Ma una sola retta resta ferma: molteplicità geometrica uno. Quindi non è diagonalizzabile. Radici reali non bastano: servono abbastanza autovettori.",
+"campo": "La rotazione di novanta gradi ha polinomio t quadro più uno. Su R non ha autovalori, quindi non è diagonalizzabile. Su C ha due autovalori distinti, più o meno i. Scrivi sempre il campo richiesto.",
+"esercizio": "Con il parametro a, il polinomio è t meno due al quadrato. Se a è diverso da zero, m g vale uno: non diagonalizzabile. Se a vale zero, la matrice è già diagonale. Errore tipico: dividere per a senza separare i casi.",
+"riepilogo": "Da ricordare: A v uguale lambda v con v non nullo. Gli autovalori sono le radici del polinomio caratteristico. Diagonalizzabile se le radici sono nel campo e m g uguale m a. Controlla A P uguale P D."
+}}

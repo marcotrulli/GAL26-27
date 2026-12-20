@@ -1,0 +1,9 @@
+{"video": "sistemi_gauss", "scene": {
+"titolo": "Sistemi lineari e metodo di Gauss.",
+"equazioni": "Ogni equazione in x e y è una retta. Il sistema chiede i punti comuni a tutte le rette. Qui le due rette si incontrano in uno e due.",
+"mosse": "Tre mosse non cambiano le soluzioni: scambiare due righe, moltiplicare una riga per un numero non nullo, sommare a una riga un multiplo di un'altra. La retta ruota, ma il punto comune resta fermo. Ora y vale due, poi x vale uno.",
+"scala": "In R tre ogni equazione è un piano. Dopo Gauss l'ultima riga dice tre z uguale a sei. Si risale: z due, y uno, x uno. Tre pivot, nessuna variabile libera.",
+"rouche": "Rouché-Capelli: il sistema ha soluzione se il rango di A è uguale al rango della matrice completa. Se vale anche n, la soluzione è una. Se compare zero uguale uno, è impossibile. Altrimenti ci sono n meno r parametri.",
+"parametro": "Con il parametro, il pivot è lambda meno due. Se lambda è diverso da due, la soluzione è unica. Se vale due, le soluzioni sono infinite. L'errore tipico: dividere per lambda meno due senza separare i casi.",
+"riepilogo": "Da ricordare: un'equazione è una retta o un piano, le tre mosse non cambiano le soluzioni, il rango conta i pivot. Con un parametro, prima i casi, poi si divide."
+}}

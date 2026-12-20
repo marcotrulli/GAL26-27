@@ -1,0 +1,11 @@
+{"video": "coniche_quadriche", "scene": {
+"titolo": "Coniche e quadriche: classificazione e simmetrie.",
+"definizione": "Una conica è lo zero di un polinomio di grado due in x e y. Si scrive con una matrice A, un vettore b e una costante c. Nella matrice va la metà dei coefficienti misti e lineari. Errore tipico: scrivere b uguale due, sei.",
+"famiglie": "Tre famiglie. L'ellisse è chiusa. L'iperbole ha due rami. La parabola ne ha uno. Se il determinante della matrice completa è zero, la conica è degenere: rette, un punto o l'insieme vuoto.",
+"centro": "Primo passo: il centro di simmetria risolve A x uguale meno b. Qui viene zero, meno uno. Si trasla: la parte lineare sparisce e la costante diventa meno due.",
+"rotazione": "Secondo passo: gli autovettori di A danno gli assi. Gli autovalori sono due e quattro. Ruotando con P ortogonale, i termini misti spariscono. Guardando solo i segni, si legge un'ellisse.",
+"senza_centro": "Se A x uguale meno b non ha soluzione, non c'è un centro. Si proietta b sul nucleo di A, e si trova l'asse e il vertice. La forma canonica è una parabola.",
+"quadriche": "In R tre la procedura è la stessa, con matrici tre per tre. A centro, tre autovalori e una costante. Senza centro, un paraboloide. Il nome si legge dai segni degli autovalori.",
+"esercizio": "Classifica x quadro più quattro x y più y quadro meno due. Il centro è l'origine, gli autovalori sono tre e meno uno: iperbole. Errore tipico: mettere quattro fuori diagonale invece di due.",
+"riepilogo": "Da ricordare: in A e b va la metà dei coefficienti misti. Il centro risolve A x uguale meno b. Senza centro si proietta b sul nucleo. Gli autovalori danno la forma metrica, i segni quella affine."
+}}

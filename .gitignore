@@ -14,3 +14,12 @@ animazioni/recap_14_16/recap_audio/
 app_studio/.venv/
 .pytest_cache/
 app_studio/foto.png
+
+# Voce dei video: ambiente Python, modello Piper (63 MB), audio intermedi, anteprime e log di render
+animazioni/.venv-voce/
+animazioni/voce/
+animazioni/*/voce_audio/
+animazioni/*/voce_tmp/
+animazioni/*/anteprime/
+animazioni/*/render.log
+animazioni/*/*_muto.mp4

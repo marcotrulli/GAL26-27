@@ -103,3 +103,17 @@ Comando: `python video_<argomento>.py` produce `<argomento>.mp4`.
 - Tutti i numeri del video e della pagina coincidono con quelli della guida.
 - Il nome dei file segue lo schema `NN_argomento/video_<argomento>.py`, `<argomento>.mp4`, `<argomento>.html`, in minuscolo e con `_` al posto degli spazi.
 - La nuova cartella compare in `animazioni/README.md` e in `animazioni/index.html`, e i link funzionano.
+
+## 6. Voce (tutti i video nuovi ne hanno una)
+
+I video nuovi parlano. La voce è `it_IT-paola-medium` di Piper, generata in locale. Setup una tantum:
+
+```bash
+python3 -m venv .venv-voce && .venv-voce/bin/pip install piper-tts numpy matplotlib
+# modello in voce/it_IT-paola-medium.onnx (+ .onnx.json) da huggingface.co/rhasspy/piper-voices, cartella it/it_IT/paola/medium
+```
+
+- **Video nuovi:** si scrivono con `libreria.py` (colori, piano 2D, spazio 3D, scene). Ogni scena ha il suo testo parlato (`voce=`) e la sua durata è quella dell'audio più una pausa. Struttura: `V = Video(...)`, poi una funzione `@V.scena("chiave", "Titolo", voce="...", righe=[...])` per scena, infine `V.main()`. Esempio completo: `08_basi_rango/video_basi_rango.py`. Si lancia con `../.venv-voce/bin/python video_<argomento>.py` dalla cartella dell'argomento. Con `anteprima chiave:0.5` salva un fotogramma di prova in `anteprime/`.
+- **Video già esistenti (§04, §05, §15, §16, §17, §19):** hanno `narrazione.json` con un testo per scena. `../.venv-voce/bin/python voce_comune.py NN_argomento` aggiunge la voce al video senza ridisegnarlo: l'originale muto resta in `<argomento>_muto.mp4`, le scene vengono rallentate fino a un massimo di circa 1,6 volte se la voce è più lunga.
+- **Testi parlati:** frasi corte, numeri e formule scritti a parole («x più due y meno z uguale a zero»), circa 3,4 parole al secondo. Niente simboli: Piper non li legge bene.
+- **Pagine interattive nuove:** si generano da `labs/lab_<argomento>.py` con `python3 labs/genera_lab.py <argomento>` (stesso stile delle altre, codice comune in `labs/lab_comune.js`, 3D con rotazione a trascinamento).

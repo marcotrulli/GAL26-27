@@ -1,0 +1,11 @@
+{"video": "spazi_euclidei", "scene": {
+"titolo": "Spazi euclidei: prodotto scalare, ortogonalità e forme quadratiche.",
+"mappa": "Cosa c'è nel capitolo diciassette: il prodotto scalare, norma e angolo, Gram-Schmidt e proiezioni, matrici ortogonali e teorema spettrale, forme quadratiche. Prima si studiava cosa fa una matrice. Ora si misura.",
+"prodotto": "Il prodotto scalare prende due vettori e restituisce un numero. Qui fa cinque. La norma di v è radice di cinque, quella di w radice di dieci. Il coseno vale uno su radice di due: l'angolo è quarantacinque gradi.",
+"segno": "Se ruoto w, il segno del prodotto scalare dice l'angolo. Positivo: acuto. Zero: retto. Negativo: ottuso. Due vettori sono ortogonali se il prodotto scalare è zero, in qualunque dimensione.",
+"proiezione": "La proiezione di v sul sottospazio W è il punto di W più vicino a v: prodotto scalare diviso norma quadra, per b. Qui viene uno, uno. Il resto è ortogonale a W, e la distanza vale radice di due. Errore tipico: dimenticare la norma quadra.",
+"gram_schmidt": "Gram-Schmidt trasforma una base qualsiasi in una ortogonale. Si sottrae a b due la sua proiezione su c uno, e si ottiene un mezzo, meno un mezzo. Poi si normalizza dividendo per la lunghezza.",
+"spettrale": "Teorema spettrale: una matrice simmetrica ha autovettori perpendicolari. Qui uno, uno con autovalore tre, e uno, meno uno con autovalore meno uno. P è ortogonale, e la sua trasposta è la sua inversa.",
+"forme": "Una forma quadratica è v trasposto A v. Il termine misto si divide a metà. Nel primo caso il determinante è negativo: indefinita. Nel secondo determinante e traccia sono positivi: definita positiva. Errore tipico: scrivere quattro fuori diagonale.",
+"riepilogo": "Da ricordare: lunghezze e angoli nascono dal prodotto scalare. Ortogonali vuol dire prodotto scalare zero. La proiezione usa una base ortogonale. Simmetrica vuol dire diagonalizzabile con P ortogonale."
+}}
