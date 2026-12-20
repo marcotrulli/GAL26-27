@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<title>Laboratorio basi e coordinate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: come applicazioni_lineari.html. Piano a sinistra, pannello "cosa sta succedendo" a destra,
+   sotto i tre riquadri e l'esercizio guidato. Palette della Guida ragionata di GAL. */
+:root {
+  --bg: #f7f8fa; --paper: #ffffff; --ink: #1b2433; --muted: #5b6678; --line: #d9dee6; --grid0: #e3e7ed;
+  --blu: #1d3557; --verde: #17707f; --ocra: #b07a1e; --rosso: #8e2f3c; --viola: #6a4c93; --grigio: #8a94a3;
+  --verde-bg: #eaf4f6; --ocra-bg: #fdf6ea; --rosso-bg: #fbeef0;
+  --e1: #c2410c; --e2: #1d6fb8;
+  --f-display: "Crimson Pro", "Libertinus Serif", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+    --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+    --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+    --e1: #ff8a4c; --e2: #6cb4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --paper: #171e29; --ink: #e6eaf0; --muted: #9aa5b5; --line: #2c3646; --grid0: #232c3a;
+  --blu: #8fb3e6; --verde: #5cc3d1; --ocra: #e0b25c; --rosso: #e58a98; --viola: #b79be0;
+  --verde-bg: #14303a; --ocra-bg: #33291a; --rosso-bg: #36202a;
+  --e1: #ff8a4c; --e2: #6cb4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
+h1, h2 { font-family: var(--f-display); color: var(--blu); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 27px; }
+h3 { margin: 0; font-size: 15px; color: var(--blu); }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+.m { font-family: var(--f-display); font-style: italic; font-size: 1.12em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* matrice 2x2 in linea, con parentesi tonde */
+.mx { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: .1em .55em; margin: 0 .15em;
+  vertical-align: middle; position: relative; font-family: var(--f-mono); font-size: .92em; line-height: 1.25; text-align: center; }
+.mx.c1 { grid-template-columns: auto; }
+.mx::before, .mx::after { content: ""; position: absolute; top: 0; bottom: 0; width: .4em; border: 1.5px solid currentColor; }
+.mx::before { left: 0; border-right: none; border-radius: .5em 0 0 .5em; }
+.mx::after { right: 0; border-left: none; border-radius: 0 .5em .5em 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 10px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; border-radius: 6px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; padding: 0 4px; flex-wrap: wrap; }
+.scrub input { flex: 1; min-width: 120px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.matrix-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix { display: grid; grid-template-columns: repeat(2, 64px); gap: 6px 8px; padding: 6px 12px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; border: 2px solid var(--ink); }
+.matrix::before { left: 0; border-right: none; border-radius: 10px 0 0 10px; }
+.matrix::after { right: 0; border-left: none; border-radius: 0 10px 10px 0; }
+.matrix input { width: 64px; font: 600 16px var(--f-mono); text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.colnote { font-size: 13px; color: var(--muted); max-width: 28ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 13px var(--f-body); padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--verde); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ocra); outline-offset: 2px; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; align-items: center; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts .l1 { color: var(--e1); font-weight: 600; }
+.facts .l2 { color: var(--e2); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.pill.si { color: var(--verde); border-color: var(--verde); background: var(--verde-bg); }
+.pill.no { color: var(--rosso); border-color: var(--rosso); background: var(--rosso-bg); }
+.explain { font-size: 14px; }
+.vstat { font-size: 14px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+
+.box { border-radius: 8px; overflow: hidden; border: 1px solid var(--c); }
+.box > b { display: block; background: var(--c); color: var(--paper); padding: 5px 12px; font-size: 13px; }
+.box > div { padding: 10px 12px; background: var(--cbg); font-size: 14.5px; display: grid; gap: 6px; }
+.box.semplici { --c: var(--verde); --cbg: var(--verde-bg); }
+.box.metodo { --c: var(--ocra); --cbg: var(--ocra-bg); }
+.box.esame { --c: var(--rosso); --cbg: var(--rosso-bg); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
+
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.stepnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--verde); }
+.steptext { display: grid; gap: 8px; min-height: 11em; }
+.steptext .big { font-family: var(--f-display); font-size: 21px; color: var(--blu); }
+.steptext .err { color: var(--muted); }
+details { font-size: 14.5px; }
+details > div { margin-top: 8px; display: grid; gap: 6px; }
+summary { cursor: pointer; color: var(--verde); font-weight: 600; }
+footer { font-size: 12.5px; color: var(--muted); }
+
+.inline-in { width: 70px; font: 600 15px var(--f-mono); text-align: center; padding: 4px 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.ctl input[type=range] { flex: 1; min-width: 120px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+button.on { background: var(--verde); color: var(--paper); border-color: var(--verde); }
+.quiz { display: grid; gap: 8px; }
+.opt { text-align: left; padding: 8px 12px; }
+.opt.ok { border-color: var(--verde); background: var(--verde-bg); }
+.opt.ko { border-color: var(--rosso); background: var(--rosso-bg); }
+table.t { border-collapse: collapse; font-size: 14px; width: 100%; }
+table.t td, table.t th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAL • §08 della guida • cap. 2.4 delle note</div>
+    <h1>Basi, coordinate e rango</h1>
+    <p class="lead">Trascina <span class="m">b</span>₁ e <span class="m">b</span>₂ per scegliere una base di ℝ² e trascina <span class="m">v</span>: la griglia verde è la griglia della base, e le coordinate <span class="m">[v]</span>ℬ dicono quanti passi fare lungo <span class="m">b</span>₁ e <span class="m">b</span>₂. Il vettore non cambia, cambia solo come lo descrivi.</p>
+  </header>
+
+  <section class="lab" aria-label="Laboratorio">
+    <div class="stage">
+      <canvas id="cv" aria-label="Piano con la griglia della base b1, b2 e il vettore v"></canvas>
+      
+      <div class="legend"><span style="--c: var(--viola)">b₁</span><span style="--c: var(--ocra)">b₂</span><span style="--c: var(--rosso)">v</span><span style="--c: var(--verde)">griglia della base</span></div>
+    </div>
+    <div class="panel">
+
+      <div class="card"><h3>Scegli la base</h3><div class="presets" id="presets"></div>
+        <p class="colnote">Trascina b₁, b₂ e v: aggancio alla griglia di passo 0,5.</p></div>
+      <div class="card" aria-live="polite"><h3>Cosa sta succedendo</h3><dl class="facts" id="facts"></dl><div class="pills" id="pills"></div><p class="explain" id="explain"></p></div>
+    </div>
+  </section>
+
+  <section class="boxes"><div class="box semplici"><b>In parole semplici</b><div><p>Una base è un sistema di riferimento: due direzioni sufficienti e senza doppioni. Cambiando base cambiano i numeri (le coordinate), non il vettore.</p></div></div><div class="box metodo"><b>Cosa osservare</b><div><p>Rendi b₂ multiplo di b₁: la griglia collassa, il determinante diventa 0 e le coordinate non esistono più. Con n vettori in dimensione n basta det ≠ 0 (o rango n).</p></div></div><div class="box esame"><b>Attenzione all’esame</b><div><p>Il determinante vale solo per matrici quadrate: due vettori in ℝ³ danno una matrice 3×2, usa il rango. Per una base dello span prendi le colonne pivot della matrice <b>originale</b>.</p></div></div></section>
+
+  <section class="card" aria-label="Esercizio guidato">
+    <div class="eyebrow">Esercizio guidato • esempio del §08</div>
+    <h2>Coordinate di v = (4, 2) in ℬ = ((1, 1), (1, −1))</h2>
+    <div class="steps">
+      <div class="stage"><canvas id="cv2" aria-label="Disegno dell'esercizio guidato"></canvas></div>
+      <div class="panel">
+        <div class="steptext" id="steptext"></div>
+        <div class="stepnav"><button id="prev">← Indietro</button><button id="next" class="primary">Avanti →</button><div class="dots" id="dots"></div></div>
+        <details><summary>Prova tu: coordinate di (3, 1) nella stessa base</summary><div><p>α(1,1) + β(1,−1) = (3,1) ⇔ α + β = 3, α − β = 1.</p><p>Somma: 2α = 4, α = 2 e β = 1. Quindi [v]ℬ = (2, 1).</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Esempi presi dal §08 della Guida ragionata di GAL (note del corso, cap. 2.4). Video collegato: basi_rango.mp4. Pagina di studio personale. <a href="../index.html">← Tutte le animazioni</a></footer>
+</div>
+
+<script>
+/* Libreria comune dei laboratori GAL: canvas 2D, piano cartesiano, trascinamento, mini motore 3D, passi guidati.
+   Viene incollata dentro ogni pagina da genera_lab.py (le pagine restano un solo file HTML, senza librerie). */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = () => ({ ink: css('--ink'), muted: css('--muted'), line: css('--line'), grid: css('--grid0'), paper: css('--paper'),
+  blu: css('--blu'), verde: css('--verde'), ocra: css('--ocra'), rosso: css('--rosso'), viola: css('--viola'), grigio: css('--grigio'),
+  e1: css('--e1'), e2: css('--e2'), verdeBg: css('--verde-bg'), rossoBg: css('--rosso-bg') });
+const fmt = (x, d = 2) => { const r = Math.round(x * 10 ** d) / 10 ** d; return (Object.is(r, -0) ? 0 : r).toString().replace('.', ',').replace('-', '−'); };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+
+/* canvas che si adatta a dimensione, schermi ad alta densità, tema e font */
+function setup(cv, draw) {
+  const ctx = cv.getContext('2d');
+  const fit = () => {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0); cv.W = r.width; cv.H = r.height; draw();
+  };
+  new ResizeObserver(fit).observe(cv);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+  cv.redraw = () => draw();
+  return ctx;
+}
+
+/* piano cartesiano: vista = [xmin, xmax, ymin, ymax], quadrato */
+function plane(cv, v) {
+  const s = Math.min(cv.W / (v[1] - v[0]), cv.H / (v[3] - v[2]));
+  const ox = (cv.W - s * (v[1] - v[0])) / 2, oy = (cv.H - s * (v[3] - v[2])) / 2;
+  return { s, X: x => ox + (x - v[0]) * s, Y: y => oy + (v[3] - y) * s,
+    ix: px => (px - ox) / s + v[0], iy: py => v[3] - (py - oy) / s, v };
+}
+function drawGrid(ctx, m, c, M) {
+  const [x0, x1, y0, y1] = m.v; ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+  ctx.beginPath();
+  for (let k = Math.ceil(x0); k <= x1; k++) { ctx.moveTo(m.X(k), m.Y(y0)); ctx.lineTo(m.X(k), m.Y(y1)); }
+  for (let k = Math.ceil(y0); k <= y1; k++) { ctx.moveTo(m.X(x0), m.Y(k)); ctx.lineTo(m.X(x1), m.Y(k)); }
+  ctx.stroke();
+  ctx.strokeStyle = c.grigio; ctx.lineWidth = 1.3; ctx.beginPath();
+  ctx.moveTo(m.X(x0), m.Y(0)); ctx.lineTo(m.X(x1), m.Y(0)); ctx.moveTo(m.X(0), m.Y(y0)); ctx.lineTo(m.X(0), m.Y(y1)); ctx.stroke();
+  if (M) {                                  /* griglia deformata dalla matrice M = [[a,b],[c,d]] */
+    ctx.strokeStyle = c.verde; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.beginPath();
+    const R = 12;
+    for (let k = -R; k <= R; k++) for (const [p, q] of [[[k, -R], [k, R]], [[-R, k], [R, k]]]) {
+      const a = [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][1] * p[1]], b = [M[0][0] * q[0] + M[0][1] * q[1], M[1][0] * q[0] + M[1][1] * q[1]];
+      ctx.moveTo(m.X(a[0]), m.Y(a[1])); ctx.lineTo(m.X(b[0]), m.Y(b[1]));
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+function arrow(ctx, m, a, b, color, w = 3, dash) {
+  const x0 = m.X(a[0]), y0 = m.Y(a[1]), x1 = m.X(b[0]), y1 = m.Y(b[1]), L = Math.hypot(x1 - x0, y1 - y0);
+  if (L < 2) return;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - (x1 - x0) / L * 8, y1 - (y1 - y0) / L * 8); ctx.stroke(); ctx.setLineDash([]);
+  const ang = Math.atan2(y1 - y0, x1 - x0);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 12 * Math.cos(ang - 0.4), y1 - 12 * Math.sin(ang - 0.4));
+  ctx.lineTo(x1 - 12 * Math.cos(ang + 0.4), y1 - 12 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
+}
+function line2(ctx, m, p, d, color, w = 3, dash) {          /* retta per p con direzione d */
+  const n = Math.hypot(d[0], d[1]) || 1, u = [d[0] / n, d[1] / n], L = 40;
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
+  ctx.moveTo(m.X(p[0] - L * u[0]), m.Y(p[1] - L * u[1])); ctx.lineTo(m.X(p[0] + L * u[0]), m.Y(p[1] + L * u[1])); ctx.stroke(); ctx.setLineDash([]);
+}
+function poly(ctx, m, P, fill, stroke, alpha = 0.22) {
+  ctx.beginPath(); P.forEach((p, i) => (i ? ctx.lineTo(m.X(p[0]), m.Y(p[1])) : ctx.moveTo(m.X(p[0]), m.Y(p[1])))); ctx.closePath();
+  ctx.globalAlpha = alpha; ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1;
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
+}
+function dot(ctx, m, p, color, r = 6) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(m.X(p[0]), m.Y(p[1]), r, 0, 7); ctx.fill(); }
+function tag(ctx, m, p, s, color, dx = 10, dy = -10, size = 15) {
+  ctx.font = `600 ${size}px "Crimson Pro", Georgia, serif`; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(s, m.X(p[0]) + dx, m.Y(p[1]) + dy);
+}
+
+/* trascinamento di punti (mouse e dito), con aggancio a passo 0,5 */
+function makeDrag(cv, getMap, items, after) {
+  let cur = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => {
+    const m = getMap(), [px, py] = pos(e); let best = null, bd = 26;
+    items.forEach(it => { const p = it.get(), d = Math.hypot(m.X(p[0]) - px, m.Y(p[1]) - py); if (d < bd) { bd = d; best = it; } });
+    if (best) { cur = best; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur) return; const m = getMap(), [px, py] = pos(e);
+    const sn = v => Math.round(v * 2) / 2, lim = m.v;
+    cur.set(clamp(sn(m.ix(px)), lim[0] + 0.5, lim[1] - 0.5), clamp(sn(m.iy(py)), lim[2] + 0.5, lim[3] - 0.5)); after();
+  });
+  const end = () => { cur = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+
+/* mini motore 3D ortografico: ruota trascinando sullo sfondo */
+const CAM = { yaw: -0.9, pitch: 0.45 };
+function proj(cv, p, L) {
+  const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw), cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  const x1 = cy * p[0] - sy * p[1], y1 = sy * p[0] + cy * p[1], z1 = p[2];
+  const s = Math.min(cv.W, cv.H) / (2.5 * L);
+  return [cv.W / 2 + s * x1, cv.H / 2 - s * (cp * z1 - sp * y1), cp * y1 + sp * z1];
+}
+function enableOrbit(cv, redraw) {
+  let down = null;
+  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, CAM.yaw, CAM.pitch]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!down) return; CAM.yaw = down[2] + (e.clientX - down[0]) * 0.01; CAM.pitch = clamp(down[3] + (e.clientY - down[1]) * 0.01, -1.4, 1.4); redraw(); });
+  cv.addEventListener('pointerup', () => { down = null; }); cv.addEventListener('pointercancel', () => { down = null; });
+}
+function axes3(ctx, cv, c, L = 3) {
+  ctx.lineWidth = 1.2; ctx.strokeStyle = c.grigio; ctx.fillStyle = c.grigio; ctx.font = '13px Inter, sans-serif';
+  [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]].forEach(([n, d]) => {
+    const a = proj(cv, d.map(v => -v * L), L), b = proj(cv, d.map(v => v * L), L);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    const t = proj(cv, d.map(v => v * L * 1.1), L); ctx.fillText(n, t[0] - 4, t[1] + 4);
+  });
+}
+function plane3(ctx, cv, n, d, color, L = 3, alpha = 0.2) {         /* piano n·x = d */
+  const nn = Math.hypot(...n), nu = n.map(v => v / nn), a = Math.abs(nu[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+  let u = [nu[1] * a[2] - nu[2] * a[1], nu[2] * a[0] - nu[0] * a[2], nu[0] * a[1] - nu[1] * a[0]]; const un = Math.hypot(...u); u = u.map(v => v / un);
+  const w = [nu[1] * u[2] - nu[2] * u[1], nu[2] * u[0] - nu[0] * u[2], nu[0] * u[1] - nu[1] * u[0]], p0 = nu.map(v => v * d / nn), s = L * 0.95;
+  const P = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => proj(cv, [0, 1, 2].map(k => p0[k] + s * (i * u[k] + j * w[k])), L));
+  ctx.beginPath(); P.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.stroke();
+}
+function span3(ctx, cv, a, b, color, L = 3, alpha = 0.2, p0 = [0, 0, 0], s = 1.6) {
+  const P = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => proj(cv, [0, 1, 2].map(k => p0[k] + s * (i * a[k] + j * b[k])), L));
+  ctx.beginPath(); P.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.stroke();
+}
+function line3(ctx, cv, p, d, color, w = 3, L = 3, dash) {
+  const n = Math.hypot(...d), u = d.map(v => v / n), a = proj(cv, p.map((v, k) => v - 2 * L * u[k]), L), b = proj(cv, p.map((v, k) => v + 2 * L * u[k]), L);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+}
+function arrow3(ctx, cv, a, b, color, w = 3, L = 3) {
+  const A = proj(cv, a, L), B = proj(cv, b, L), len = Math.hypot(B[0] - A[0], B[1] - A[1]); if (len < 2) return;
+  const ang = Math.atan2(B[1] - A[1], B[0] - A[0]); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0] - Math.cos(ang) * 8, B[1] - Math.sin(ang) * 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(B[0] - 12 * Math.cos(ang - 0.4), B[1] - 12 * Math.sin(ang - 0.4)); ctx.lineTo(B[0] - 12 * Math.cos(ang + 0.4), B[1] - 12 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
+}
+function point3(ctx, cv, p, color, r = 6, L = 3, label) {
+  const P = proj(cv, p, L); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, 7); ctx.fill();
+  if (label) { ctx.font = '600 15px "Crimson Pro", Georgia, serif'; ctx.fillText(label, P[0] + 9, P[1] - 9); }
+}
+
+/* animazione con pulsante e slider */
+function animator(btn, slider, label, onT, dur = 2600) {
+  let raf = null;
+  const set = v => { slider.value = v; if (label) label.textContent = 't = ' + fmt(+v); onT(+v); };
+  slider.addEventListener('input', () => { set(slider.value); });
+  btn.addEventListener('click', () => {
+    cancelAnimationFrame(raf); const t0 = performance.now();
+    const step = now => { const u = clamp((now - t0) / dur, 0, 1); set(ease(u)); if (u < 1) raf = requestAnimationFrame(step); };
+    set(0); raf = requestAnimationFrame(step);
+  });
+  set(slider.value);
+}
+
+/* esercizio guidato: passi {t: titolo, h: testo HTML, d: funzione di disegno} */
+function stepper(cv, steps, prev, next, dots, text, drawFn) {
+  let i = 0;
+  const show = () => {
+    dots.innerHTML = steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+    text.innerHTML = `<div class="big">${steps[i].t}</div>${steps[i].h}`;
+    prev.disabled = i === 0; next.disabled = i === steps.length - 1; cv.redraw && cv.redraw();
+  };
+  prev.addEventListener('click', () => { i = Math.max(0, i - 1); show(); });
+  next.addEventListener('click', () => { i = Math.min(steps.length - 1, i + 1); show(); });
+  return { idx: () => i, show };
+}
+
+(() => {
+
+  const cv = $('#cv'), cv2 = $('#cv2');
+  let b1 = [1, 1], b2 = [1, -1], v = [4, 2];
+  const det = (p, q) => p[0] * q[1] - p[1] * q[0];
+  const getM = () => plane(cv, [-6, 6, -6, 6]);
+  const baseGrid = (ctx, m, c, p, q) => { ctx.strokeStyle = c.verde; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = -12; k <= 12; k++) for (const [o, d] of [[[k * p[0], k * p[1]], q], [[k * q[0], k * q[1]], p]]) { ctx.moveTo(m.X(o[0] - 20 * d[0]), m.Y(o[1] - 20 * d[1])); ctx.lineTo(m.X(o[0] + 20 * d[0]), m.Y(o[1] + 20 * d[1])); }
+    ctx.stroke(); ctx.globalAlpha = 1; };
+  const ctx = setup(cv, () => {
+    const c = COL(), m = getM(); ctx.clearRect(0, 0, cv.W, cv.H); drawGrid(ctx, m, c);
+    const d = det(b1, b2); if (Math.abs(d) > 1e-9) baseGrid(ctx, m, c, b1, b2);
+    arrow(ctx, m, [0, 0], b1, c.viola, 3.5); arrow(ctx, m, [0, 0], b2, c.ocra, 3.5); arrow(ctx, m, [0, 0], v, c.rosso, 4);
+    if (Math.abs(d) > 1e-9) { const a = det(v, b2) / d, be = det(b1, v) / d, p = [a * b1[0], a * b1[1]]; arrow(ctx, m, [0, 0], p, c.viola, 2.5, [6, 4]); arrow(ctx, m, p, v, c.ocra, 2.5, [6, 4]); }
+    dot(ctx, m, v, c.rosso, 7); tag(ctx, m, b1, 'b₁', c.viola, 9, -8, 19); tag(ctx, m, b2, 'b₂', c.ocra, 9, -8, 19); tag(ctx, m, v, 'v', c.rosso, 9, -8, 21);
+  });
+  makeDrag(cv, getM, [{ get: () => b1, set: (x, y) => { b1 = [x, y]; } }, { get: () => b2, set: (x, y) => { b2 = [x, y]; } }, { get: () => v, set: (x, y) => { v = [x, y]; } }], () => update());
+  const PR = { 'base canonica': [[1, 0], [0, 1], [4, 2]], 'ℬ = ((1,1),(1,−1))': [[1, 1], [1, -1], [4, 2]], 'base obliqua': [[2, 0], [1, 1.5], [3, 3]], 'non è una base': [[1, 1], [2, 2], [4, 2]] };
+  $('#presets').innerHTML = Object.keys(PR).map(k => `<button>${k}</button>`).join('');
+  $$('#presets button').forEach(x => x.addEventListener('click', () => { [b1, b2, v] = PR[x.textContent]; update(); }));
+  function update() {
+    const d = det(b1, b2), ok = Math.abs(d) > 1e-9;
+    let f = `<dt>det (b₁ | b₂)</dt><dd>${fmt(d)}</dd><dt>area del parallelogramma</dt><dd>${fmt(Math.abs(d))}</dd><dt>v in base canonica</dt><dd>(${fmt(v[0])}, ${fmt(v[1])})</dd>`;
+    if (ok) f += `<dt>[v]ℬ = (α, β)</dt><dd>(${fmt(det(v, b2) / d)}, ${fmt(det(b1, v) / d)})</dd>`;
+    $('#facts').innerHTML = f;
+    $('#pills').innerHTML = `<span class="pill ${ok ? 'si' : 'no'}">${ok ? 'ℬ è una base' : 'ℬ non è una base'}</span><span class="pill ${ok ? 'si' : 'no'}">rg = ${ok ? 2 : (b1.concat(b2).some(x => x) ? 1 : 0)}</span>`;
+    $('#explain').textContent = ok ? 'v = α b₁ + β b₂, con α e β unici: le coordinate in una base sono sempre uniche.' : 'b₁ e b₂ sono allineati: non generano ℝ² e non sono indipendenti. Nessuna base.';
+    cv.redraw();
+  }
+  update();
+
+  const B1 = [1, 1], B2 = [1, -1], V = [4, 2];
+  const steps = [
+    { t: 'È una base?', h: '<p>det((1, 1) | (1, −1)) = −1 − 1 = −2 ≠ 0: due vettori indipendenti in ℝ², quindi una base.</p>' },
+    { t: 'Il sistema', h: '<p>α(1, 1) + β(1, −1) = (4, 2):</p><p class="mono">α + β = 4 &nbsp; α − β = 2</p>' },
+    { t: 'Risolvo', h: '<p>Sommando: 2α = 6, α = 3. Poi β = 1.</p>' },
+    { t: '[v]ℬ = (3, 1)', h: '<p>v = 3 b₁ + 1 b₂. In base canonica v = (4, 2): lo stesso vettore, un’altra descrizione.</p>' },
+  ];
+  const st = stepper(cv2, steps, $('#prev'), $('#next'), $('#dots'), $('#steptext'));
+  const getM2 = () => plane(cv2, [-1, 6, -2.5, 4.5]);
+  const ctx2 = setup(cv2, () => {
+    const c = COL(), m = getM2(), i = st.idx(); ctx2.clearRect(0, 0, cv2.W, cv2.H); drawGrid(ctx2, m, c);
+    if (i >= 0) baseGrid(ctx2, m, c, B1, B2);
+    arrow(ctx2, m, [0, 0], B1, c.viola, 3.5); arrow(ctx2, m, [0, 0], B2, c.ocra, 3.5);
+    if (i >= 2) { arrow(ctx2, m, [0, 0], [3, 3], c.viola, 3, [6, 4]); arrow(ctx2, m, [3, 3], V, c.ocra, 3, [6, 4]); }
+    if (i >= 1) { arrow(ctx2, m, [0, 0], V, c.rosso, 4); dot(ctx2, m, V, c.rosso, 7); tag(ctx2, m, V, 'v = (4, 2)', c.rosso, 9, -8, 18); }
+    tag(ctx2, m, B1, 'b₁', c.viola, 9, -8, 18); tag(ctx2, m, B2, 'b₂', c.ocra, 9, 18, 18);
+  });
+  st.show();
+
+})();
+</script>
